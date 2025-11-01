@@ -1,23 +1,23 @@
 /**
- * @file calculator.h
+ * @file legalcase.h
  * 
  * @brief Provides functions for math. utilities
  */
 
-#ifndef CALCULATOR_H
-#define CALCULATOR_H
+#ifndef LEGALCASE_H
+#define LEGALCASE_H
 
 #include "../../utility/header/commonTypes.h"
 
 namespace Coruh
 {
-    namespace Calculator
+    namespace Legalcase
     {
         /**
-            @class Calculator
+            @class Legalcase
             @brief Provides Basic functions for various operations.
         */
-        class Calculator
+        class Legalcase
         {
         public:
             /**
@@ -59,4 +59,4 @@ namespace Coruh
     }
 }
 
-#endif // CALCULATOR_H
+#endif // LEGALCASE_H
