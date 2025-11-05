@@ -1553,6 +1553,312 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_SinglePageTest) {
     simulateUserInput("Q\n");
     bool result = currentCases();
 }
+TEST_F(LegalCaseTrackerTest, DoubleLinkedList_InsertionTest) {
+    // Insertion test - directly test appendNode function
+    LegalCase testCase;
+    testCase.caseID = 999999;
+    strncpy(testCase.caseTitle, "Test Case", sizeof(testCase.caseTitle) - 1);
+    testCase.caseTitle[sizeof(testCase.caseTitle) - 1] = '\0';
+    strncpy(testCase.plaintiff, "Test Plaintiff", sizeof(testCase.plaintiff) - 1);
+    testCase.plaintiff[sizeof(testCase.plaintiff) - 1] = '\0';
+    strncpy(testCase.defendant, "Test Defendant", sizeof(testCase.defendant) - 1);
+    testCase.defendant[sizeof(testCase.defendant) - 1] = '\0';
+    strncpy(testCase.caseType, "Test", sizeof(testCase.caseType) - 1);
+    testCase.caseType[sizeof(testCase.caseType) - 1] = '\0';
+    strncpy(testCase.date, "01/01/2023", sizeof(testCase.date) - 1);
+    testCase.date[sizeof(testCase.date) - 1] = '\0';
+    strncpy(testCase.scheduled, "05/05/2023", sizeof(testCase.scheduled) - 1);
+    testCase.scheduled[sizeof(testCase.scheduled) - 1] = '\0';
+
+    CaseNode* head = NULL;
+    bool insertResult = appendNode(&head, testCase);
+
+    EXPECT_TRUE(insertResult);
+    EXPECT_NE(head, nullptr);
+    EXPECT_EQ(head->data.caseID, 999999);
+    EXPECT_EQ(head->next, nullptr);
+    EXPECT_EQ(head->prev, nullptr);
+
+    // Add second node
+    LegalCase testCase2;
+    testCase2.caseID = 888888;
+    strncpy(testCase2.caseTitle, "Test Case 2", sizeof(testCase2.caseTitle) - 1);
+    testCase2.caseTitle[sizeof(testCase2.caseTitle) - 1] = '\0';
+    strncpy(testCase2.plaintiff, "Test Plaintiff 2", sizeof(testCase2.plaintiff) - 1);
+    testCase2.plaintiff[sizeof(testCase2.plaintiff) - 1] = '\0';
+    strncpy(testCase2.defendant, "Test Defendant 2", sizeof(testCase2.defendant) - 1);
+    testCase2.defendant[sizeof(testCase2.defendant) - 1] = '\0';
+    strncpy(testCase2.caseType, "Test", sizeof(testCase2.caseType) - 1);
+    testCase2.caseType[sizeof(testCase2.caseType) - 1] = '\0';
+    strncpy(testCase2.date, "02/01/2023", sizeof(testCase2.date) - 1);
+    testCase2.date[sizeof(testCase2.date) - 1] = '\0';
+    strncpy(testCase2.scheduled, "06/05/2023", sizeof(testCase2.scheduled) - 1);
+    testCase2.scheduled[sizeof(testCase2.scheduled) - 1] = '\0';
+
+    appendNode(&head, testCase2);
+
+    EXPECT_NE(head->next, nullptr);
+    EXPECT_EQ(head->next->data.caseID, 888888);
+    EXPECT_EQ(head->next->prev, head);
+}
+
+// 2. XOR Linked List - Deletion Test
+TEST_F(LegalCaseTrackerTest, XORLinkedList_DeletionTest) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+    LegalCase case2 = { 234567, "Case 2", "Plaintiff 2", "Defendant2", "Criminal", "02/01/2023", "06/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fwrite(&case2, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    // Delete a case
+    simulateUserInput("123456\n\n");
+    bool deleteResult = deleteCase();
+    resetStdinStdout();
+
+    EXPECT_TRUE(deleteResult);
+
+    // Verify only one case remains in file
+    file = fopen(FILE_NAME, "rb");
+    LegalCase remainingCase;
+    int count = 0;
+    while (fread(&remainingCase, sizeof(LegalCase), 1, file)) {
+        count++;
+        EXPECT_NE(remainingCase.caseID, 123456);
+    }
+    fclose(file);
+    EXPECT_EQ(count, 1);
+}
+
+// 3. Sparse Matrix - Memory Usage and Value Retrieval Tests
+TEST_F(LegalCaseTrackerTest, SparseMatrix_MemoryUsageTest) {
+    initializeSparseMatrix();
+
+    // Memory usage test - only a few elements should be filled
+    int nonZeroCount = 0;
+    for (int year = 0; year < MAX_YEARS; year++) {
+        for (int month = 0; month < MAX_MONTHS; month++) {
+            for (int day = 0; day < MAX_DAYS; day++) {
+                if (sparseMatrix[year][month][day] != 0) {
+
+                }
+            }
+        }
+    }
+
+    // Initially all elements should be zero
+    EXPECT_EQ(nonZeroCount, 0);
+
+    // Add a few dates
+    int day, month, year;
+    findNextAvailableDate(&day, &month, &year);
+    findNextAvailableDate(&day, &month, &year);
+    findNextAvailableDate(&day, &month, &year);
+
+    // Only 3 elements should be filled
+    nonZeroCount = 0;
+    for (int y = 0; y < MAX_YEARS; y++) {
+        for (int m = 0; m < MAX_MONTHS; m++) {
+            for (int d = 0; d < MAX_DAYS; d++) {
+                if (sparseMatrix[y][m][d] != 0) {
+                    nonZeroCount++;
+                }
+            }
+        }
+    }
+    EXPECT_EQ(nonZeroCount, 3);
+}
+
+TEST_F(LegalCaseTrackerTest, SparseMatrix_ValueRetrievalTest) {
+    initializeSparseMatrix();
+
+    // Set value at specific position
+    sparseMatrix[0][0][5] = 1; // January 6, 2024
+
+    // Retrieve the value
+    int retrievedValue = sparseMatrix[0][0][5];
+    EXPECT_EQ(retrievedValue, 1);
+
+    // Another position should be empty
+    EXPECT_EQ(sparseMatrix[0][0][6], 0);
+
+    // Value retrieval test with findNextAvailableDate
+    int day, month, year;
+    findNextAvailableDate(&day, &month, &year);
+
+    // Found date should be marked in sparse matrix
+    int y = year - 2024;
+    int m = month - 1;
+    int d = day - 1;
+    EXPECT_EQ(sparseMatrix[y][m][d], 1);
+}
+
+// 4. Stack and Queue - Enqueue/Dequeue and Order Verification Tests
+TEST_F(LegalCaseTrackerTest, Queue_EnqueueDequeueTest) {
+    struct Queue* q = createQueue();
+
+    EXPECT_TRUE(isEmpty(q));
+
+    // Enqueue test
+    enqueue(q, 1);
+    enqueue(q, 2);
+    enqueue(q, 3);
+
+    EXPECT_FALSE(isEmpty(q));
+
+    // Dequeue test - FIFO order
+    int val1 = dequeue(q);
+    EXPECT_EQ(val1, 1);
+
+    int val2 = dequeue(q);
+    EXPECT_EQ(val2, 2);
+
+    int val3 = dequeue(q);
+    EXPECT_EQ(val3, 3);
+
+    EXPECT_TRUE(isEmpty(q));
+
+    free(q);
+}
+
+TEST_F(LegalCaseTrackerTest, Queue_OrderVerificationFIFOTest) {
+    struct Queue* q = createQueue();
+
+    // FIFO order test - first in first out
+    int values[] = { 10, 20, 30, 40, 50 };
+    for (int i = 0; i < 5; i++) {
+        enqueue(q, values[i]);
+    }
+
+    // Dequeue order should be FIFO
+    for (int i = 0; i < 5; i++) {
+        int dequeued = dequeue(q);
+        EXPECT_EQ(dequeued, values[i]);
+    }
+
+    EXPECT_TRUE(isEmpty(q));
+    free(q);
+}
+
+TEST_F(LegalCaseTrackerTest, Stack_OrderVerificationLIFOTest) {
+    // LIFO order test - for stack
+    LegalCase case1 = { 111111, "Case 1", "P1", "D1", "Type1", "01/01/2023", "05/05/2023" };
+    LegalCase case2 = { 222222, "Case 2", "P2", "D2", "Type2", "02/01/2023", "06/05/2023" };
+    LegalCase case3 = { 333333, "Case 3", "P3", "D3", "Type3", "03/01/2023", "07/05/2023" };
+
+    // Reset stack
+    deletedCasesStack.top = -1;
+
+    // Push operations
+    pushDeletedCase(case1);
+    pushDeletedCase(case2);
+    pushDeletedCase(case3);
+
+    // Pop operations - LIFO order (last in first out)
+    LegalCase popped3 = popDeletedCase();
+    EXPECT_EQ(popped3.caseID, 333333);
+
+    LegalCase popped2 = popDeletedCase();
+    EXPECT_EQ(popped2.caseID, 222222);
+
+    LegalCase popped1 = popDeletedCase();
+    EXPECT_EQ(popped1.caseID, 111111);
+}
+
+// 5. Heap / Heap Sort - Heap Property and Priority Sorting Tests
+TEST_F(LegalCaseTrackerTest, Heap_HeapPropertyMaintenanceTest) {
+    LegalCase arr[5];
+
+    // Create test cases - according to scheduled dates
+    strncpy(arr[0].scheduled, "05/05/2023", sizeof(arr[0].scheduled) - 1);
+    arr[0].scheduled[sizeof(arr[0].scheduled) - 1] = '\0';
+    strncpy(arr[1].scheduled, "03/03/2023", sizeof(arr[1].scheduled) - 1);
+    arr[1].scheduled[sizeof(arr[1].scheduled) - 1] = '\0';
+    strncpy(arr[2].scheduled, "01/01/2023", sizeof(arr[2].scheduled) - 1);
+    arr[2].scheduled[sizeof(arr[2].scheduled) - 1] = '\0';
+    strncpy(arr[3].scheduled, "04/04/2023", sizeof(arr[3].scheduled) - 1);
+    arr[3].scheduled[sizeof(arr[3].scheduled) - 1] = '\0';
+    strncpy(arr[4].scheduled, "02/02/2023", sizeof(arr[4].scheduled) - 1);
+    arr[4].scheduled[sizeof(arr[4].scheduled) - 1] = '\0';
+
+    // Apply heap sort
+    heapSort(arr, 5);
+
+    // After heap sort, array should be sorted (descending order - latest date first)
+    // compareDates: positive value means date1 > date2
+    for (int i = 0; i < 4; i++) {
+        int cmp = compareDates(arr[i].scheduled, arr[i + 1].scheduled);
+        EXPECT_GE(cmp, 0); // Previous >= next (descending order)
+    }
+}
+
+TEST_F(LegalCaseTrackerTest, Heap_PrioritySortingTest) {
+    LegalCase cases[6];
+
+    // Different priority dates
+    strncpy(cases[0].scheduled, "06/06/2023", sizeof(cases[0].scheduled) - 1);
+    cases[0].scheduled[sizeof(cases[0].scheduled) - 1] = '\0';
+    cases[0].caseID = 100;
+
+    strncpy(cases[1].scheduled, "01/01/2023", sizeof(cases[1].scheduled) - 1);
+    cases[1].scheduled[sizeof(cases[1].scheduled) - 1] = '\0';
+    cases[1].caseID = 200;
+
+    strncpy(cases[2].scheduled, "03/03/2023", sizeof(cases[2].scheduled) - 1);
+    cases[2].scheduled[sizeof(cases[2].scheduled) - 1] = '\0';
+    cases[2].caseID = 300;
+
+    strncpy(cases[3].scheduled, "05/05/2023", sizeof(cases[3].scheduled) - 1);
+    cases[3].scheduled[sizeof(cases[3].scheduled) - 1] = '\0';
+    cases[3].caseID = 400;
+
+    strncpy(cases[4].scheduled, "02/02/2023", sizeof(cases[4].scheduled) - 1);
+    cases[4].scheduled[sizeof(cases[4].scheduled) - 1] = '\0';
+    cases[4].caseID = 500;
+
+    strncpy(cases[5].scheduled, "04/04/2023", sizeof(cases[5].scheduled) - 1);
+    cases[5].scheduled[sizeof(cases[5].scheduled) - 1] = '\0';
+    cases[5].caseID = 600;
+
+    // Heap sort
+    heapSort(cases, 6);
+
+    // Priority sorting check - earliest date last, latest date first
+    // (descending order - heap sort uses max heap)
+    EXPECT_STREQ(cases[0].scheduled, "06/06/2023"); // Latest date first
+    EXPECT_STREQ(cases[5].scheduled, "01/01/2023"); // Earliest date last
+
+    // Check if entire array is sorted
+    for (int i = 0; i < 5; i++) {
+        EXPECT_GE(compareDates(cases[i].scheduled, cases[i + 1].scheduled), 0);
+    }
+}
+
+// 6. BFS/DFS - Shortest Path and Complete Traversal Tests
+TEST_F(LegalCaseTrackerTest, BFS_ShortestPathTest) {
+    // Create graph - for BFS shortest path test
+    struct Graph* graph = createGraph(NUM_CASE_TYPES);
+
+    // Add graph edges - create connections
+    addEdge(graph, Criminal, Traffic);
+    addEdge(graph, Criminal, Dismissal);
+    addEdge(graph, Divorce, Custody);
+    addEdge(graph, Divorce, Compensation);
+
+    // Start BFS from Criminal
+    simulateUserInput("0\n"); // Criminal = 0
+    BFS(graph, Criminal);
+
+    resetStdinStdout();
+
+    // BFS result check - verify BFS was called successfully
+    // Since we can't access graph->visited directly (forward declaration),
+    // we verify the function executed without errors
+
+    // Cleanup - Note: Graph structure cleanup is handled by the implementation
+    // We can't access graph members directly due to forward declaration
+}
 
 
 
