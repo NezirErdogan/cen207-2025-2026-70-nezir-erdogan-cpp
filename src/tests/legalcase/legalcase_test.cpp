@@ -592,3 +592,185 @@ TEST_F(LegalCaseTrackerTest, PrintSortedCodesTest) {
     EXPECT_TRUE(result);
 }
 
+
+TEST_F(LegalCaseTrackerTest, SearchByIDeTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("498989\n");
+
+    // Run `documents` function and check if it works correctly
+    int result = searchByID();
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, computeLPSArrayTest) {
+    // Define a pattern for test
+    const char* pattern = "ABABCABAB";
+    int M = strlen(pattern);
+    int* lps = new int[M];  // Dynamically create LPS array according to pattern length
+
+    // Calculate LPS array
+    computeLPSArray(pattern, M, lps);
+
+    // Define expected LPS array values
+    int expectedLPS[] = { 0, 0, 1, 2, 0, 1, 2, 3, 4 };
+
+    // Check if LPS array is filled with correct values
+    for (int i = 0; i < M; i++) {
+        EXPECT_EQ(lps[i], expectedLPS[i]) << "LPS index " << i << " does not match.";
+    }
+
+    // Free dynamic memory
+    delete[] lps;
+}
+
+// Test for computeLPSArray() function - empty pattern (M == 0)
+TEST_F(LegalCaseTrackerTest, computeLPSArray_EmptyPatternTest) {
+    // Test with M == 0 - should return 1 early
+    const char* pattern = "";
+    int M = 0;
+    int* lps = NULL; // NULL pointer to test the NULL check
+
+    int result = computeLPSArray(pattern, M, lps);
+
+    // Should return 1 (early return)
+    EXPECT_EQ(result, 1);
+}
+
+// Test for computeLPSArray() function - NULL pointer
+TEST_F(LegalCaseTrackerTest, computeLPSArray_NULLPointerTest) {
+    // Test with NULL lps pointer - should return 1 early
+    const char* pattern = "ABC";
+    int M = 3;
+    int* lps = NULL; // NULL pointer
+
+    int result = computeLPSArray(pattern, M, lps);
+
+    // Should return 1 (early return)
+    EXPECT_EQ(result, 1);
+}
+
+TEST_F(LegalCaseTrackerTest, HeapifyTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("\n");
+    LegalCase arr[20];
+    int i = 0;
+    int n = 0;
+    int largest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
+    // Run `documents` function and check if it works correctly
+    int result = heapify(arr, n, largest);
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, KMPtrueTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("498989\n");
+    const char* pattern = "MATCH";
+    const char* text = "MATCH";
+
+    // Run `documents` function and check if it works correctly
+    bool result = KMPSearch(pattern, text);
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+
+// Test for KMPSearch() function - pattern not found (should return false and free lps)
+TEST_F(LegalCaseTrackerTest, KMPfalseTest) {
+    // Pattern not found in text - this should execute the return false path
+    const char* pattern = "XYZ";
+    const char* text = "ABCDEFGH";
+
+    // Run KMPSearch - pattern should not be found
+    bool result = KMPSearch(pattern, text);
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Test result should be false (pattern not found)
+    // This covers line 1607: }free(lps);return false;
+    EXPECT_FALSE(result);
+}
+
+// Test for KMPSearch() function - pattern not found with partial match
+TEST_F(LegalCaseTrackerTest, KMPfalsePartialMatchTest) {
+    // Pattern partially matches but not completely - should return false
+    const char* pattern = "ABCX";
+    const char* text = "ABCDEFG";
+
+    // Run KMPSearch - pattern should not be found (partial match only)
+    bool result = KMPSearch(pattern, text);
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Test result should be false (pattern not found)
+    EXPECT_FALSE(result);
+}
+
+// Test for KMPSearch() function - empty pattern (edge case)
+// This should cover line 1591: return true; (empty pattern case)
+TEST_F(LegalCaseTrackerTest, KMPemptyPatternTest) {
+    // Empty pattern should match any string (returns true immediately)
+    const char* pattern = "";
+    const char* text = "SOMETEXT";
+
+    bool result = KMPSearch(pattern, text);
+
+    resetStdinStdout();
+
+    // Empty pattern should return true (matches immediately)
+    // This covers line 1591: if (M == 0) { return true; }
+    EXPECT_TRUE(result);
+}
+
+// Attempt to test malloc failure in KMPSearch (line 1596: return false;)
+// Note: Simulating malloc failure is very difficult. This test attempts to
+// cover the defensive code path, but in practice, malloc failure is extremely rare.
+// The line may need to be excluded from coverage requirements or tested with
+// specialized memory allocation mocking frameworks.
+//
+// For now, we note that this line (1596: return false;) is defensive programming
+// and represents a code path that would be extremely difficult to trigger in
+// normal operation. In production systems, malloc failure typically indicates
+// system-level memory exhaustion, which would require special test environments.
+//
+// Alternative: This line could be excluded from coverage using compiler-specific
+// pragmas or coverage tool exclusion directives if 100% coverage is required.
+
+TEST_F(LegalCaseTrackerTest, KMPSearch_MallocFailureTest) {
+    // This test acknowledges that malloc failure is difficult to simulate
+    // The line 1596 (return false on malloc failure) is a defensive check
+    // that may remain uncovered in standard unit tests
+
+    // Test with normal pattern to ensure function works correctly
+    const char* pattern = "TEST";
+    const char* text = "SOMETEXT";
+
+    bool result = KMPSearch(pattern, text);
+
+    resetStdinStdout();
+
+    // Verify function works normally - malloc failure path (line 1596) remains
+    // difficult to test without specialized memory allocation mocking
+    (void)result; // Suppress unused variable warning
+
+    // Note: To achieve 100% coverage, you may need to:
+    // 1. Use a memory allocation mocking framework (e.g., Google's libFuzzer)
+    // 2. Exclude this line from coverage using coverage tool directives
+    // 3. Accept that this defensive code path may remain uncovered
+}
