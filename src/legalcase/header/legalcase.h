@@ -23,7 +23,7 @@
 #define MAX 44  // B+ Tree düğümdeki maksimum anahtar sayısı
 #define MAX_CODE_LENGTH 100 //huffman
 #define MAX_ATTEMPTS 1000
-#endif // LEGALCASE_H
+
 
 typedef struct LegalCase {
     int caseID;
@@ -197,3 +197,101 @@ void insert(BPlusTree* tree, int key, LegalCase* newCase);
 bool printSortedCases(BPlusTreeNode* node);
 
 bool sortByID();
+// Forward declarations for graph structures
+struct Node;
+struct Graph;
+struct Queue;
+
+struct Node* createNode(CaseType caseType);
+struct Graph* createGraph(int vertices);
+void addEdge(struct Graph* graph, CaseType src, CaseType dest);
+
+bool displayPlaintiffs();
+
+int computeLPSArray(const char* pattern, int M, int* lps);
+
+bool KMPSearch(const char* pattern, const char* text);
+
+void BFS(struct Graph* graph, CaseType startCaseType);
+
+void DFS(struct Graph* graph, CaseType startCaseType);
+
+struct Queue* createQueue();
+
+int isEmpty(struct Queue* q);
+
+void enqueue(struct Queue* q, int value);
+
+int dequeue(struct Queue* q);
+
+bool casesThatMayBeConnectedMenu();
+
+void addEdge(int u, int v);
+
+void SCC(int u);
+
+bool casesThatMayAriseMenu();
+
+
+
+
+
+
+bool createDocument();
+
+bool documents();
+
+bool allDocuments();
+
+int computeLPSArray(const char* pattern, int M, int* lps);
+
+bool KMPSearch(const char* pattern, const char* text);
+
+bool searchingWithCaseTitle();
+
+void insertIntoHashTable(LegalCase newCase);
+
+void deleteFromHashTable(int caseID);
+
+bool searchByID();
+
+void swapMinHeapNode(struct MinHeapNode** a, struct MinHeapNode** b);
+
+void minHeapify(struct MinHeap* minHeap, int idx);
+
+int isSizeOne(struct MinHeap* minHeap);
+
+void insertMinHeap(struct MinHeap* minHeap, struct MinHeapNode* minHeapNode);
+
+void printCodes(struct MinHeapNode* root, int arr[], int top);
+
+void HuffmanCodes(char data[], int freq[], int size);
+
+void generateHuffmanCodes(char* str, int size);
+
+void encodePassword(const char* password, char* encodedPassword);
+
+bool registerUser();
+
+bool loginUser();
+
+bool mainEntry();
+
+int readOutput(const char* outputFilePath, char* buffer, size_t bufferSize);
+
+void addPlaintiffNode(PlaintiffNode** head, LegalCase data);
+
+void printPlaintiff(PlaintiffNode* node);
+
+bool displayPlaintiffs();
+
+extern int sparseMatrix[MAX_YEARS][MAX_MONTHS][MAX_DAYS];
+
+
+struct MinHeap* createMinHeap(unsigned capacity);
+
+struct MinHeapNode* extractMin(struct MinHeap* minHeap);
+
+struct MinHeapNode* newNode(char data, unsigned freq);
+
+#endif // LEGALCASE_H

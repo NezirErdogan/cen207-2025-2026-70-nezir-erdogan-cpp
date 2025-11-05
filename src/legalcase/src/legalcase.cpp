@@ -1180,7 +1180,6 @@ void enqueue(struct Queue* q, int value) {
 	q->rear++;
 	q->items[q->rear] = value;
 }
-
 /**
  * @brief Removes and returns the front element from the queue.
  *
@@ -1198,4 +1197,334 @@ int dequeue(struct Queue* q) {
 		q->front = q->rear = -1;
 	}
 	return item;
+}
+
+/**
+ * @brief Displays the "Cases That May Be Connected" menu to the user.
+ *
+ * This function creates a graph to represent the relationships between different case types,
+ * adds edges between related case types, and displays a menu allowing the user to select a case type.
+ * It then performs a BFS traversal starting from the selected case type, displaying all related cases.
+ *
+ * @return `true` if the operation completes successfully.
+ */
+bool casesThatMayBeConnectedMenu() {
+	clearScreen();
+	struct Graph* graph = createGraph(NUM_CASE_TYPES);
+
+	addEdge(graph, Divorce, Custody);
+	addEdge(graph, Divorce, Compensation);
+	addEdge(graph, Inheritance, TitleDeed);
+	addEdge(graph, Commercial, Civil);
+	addEdge(graph, Criminal, Dismissal);
+	addEdge(graph, Traffic, Criminal);
+
+	int choice;
+	printf(" ===== Cases That May Be Connected Menu =====\n");
+	for (int i = 0; i < NUM_CASE_TYPES; i++) {
+		printf("%d. %s\n", i, caseNames[i]);
+	}
+	printf("Please Enter The Number Next To Your Case: ");
+	choice = getInput();
+
+	if (choice >= 0 && choice < NUM_CASE_TYPES) {
+		BFS(graph, (CaseType)choice);
+	}
+	return true;
+}
+
+// SCC Algorithm --------------------------------------------------------------------------------------------------
+
+CaseTypeForSCC CaseTypeSCC[] = {
+	{0, "Administrative Cases"}, {1, "Cancellation Cases"}, {2, "Full Jurisdiction Cases"}, {3, "Expropriation Cases"},
+	{4, "Civil Cases"},{5, "Divorce Cases"}, {6, "Alimony Cases"}, {7, "Inheritance Cases"},
+	{8, "Commercial Cases"},{9, "Debt Cases"}, {10, "Bankruptcy Cases"}, {11, "Tort Cases"},
+	{12, "Criminal Cases"},{13, "Compensation Cases"}, {14, "Insurance Cases"}, {15, "Civil Liability Cases"},
+	{16, "Compensation Cases"},{17, "Non-pecuniary Compensation Cases "}, {18, "Pecuniary Compensation Cases"}, {19, "Bodily Injury Compensation Cases"},
+	{20, "Custody Cases"},{21, "Child Support Cases"}, {22, "Parents Cases"}, {23, "Change Of Residence Cases"},
+	{24, "Divorce Cases"},{25, "Custody Cases"},{26, "Alimony Cases"},{27, "Compensation Cases"},
+	{28, "Dismissal Cases"},{29, "Unjust Termination Cases"}, {30, "Severance Pay Cases"}, {31, "Reemployment Cases"},
+	{32, "Inheritance Cases"},{33, "Land Registration cases"}, {34, "Testament Annulment Cases"}, {35, "Rejection Inheritance Cases"},
+	{36, "Title Deed Cases"},{37, "Border Dispute Cases"}, {38, "Corruption Allegations Cases"}, {39, "Faulty Registration Correction Cases"},
+	{40, "Traffic Cases"},{41, "Non-pecuniary Compensation Cases "}, {42, "Pecuniary Compensation Cases"},{43, "Inheritance Cases"},
+};
+
+int adj[MAX][MAX];     // Adjacency Matrix
+int disc[MAX], low[MAX], stackMember[MAX], st[MAX], top = -1;
+int timeSCC = 0, sccCount = 0;
+
+/**
+ * @brief Adds an edge between two nodes in the adjacency matrix representing case relationships.
+ *
+ * This function sets the value in the adjacency matrix to indicate an edge (relationship) between
+ * two vertices representing different types of cases. This helps in representing which cases are
+ * related to each other in the graph.
+ *
+ * @param u The source vertex.
+ * @param v The destination vertex.
+ */
+void addEdge(int u, int v) {
+	adj[u][v] = 1;
+}
+
+/**
+ * @brief Displays the "Cases That May Arise" menu to the user.
+ *
+ * This function sets up the adjacency matrix by adding edges between related case types.
+ * It then presents a menu that allows the user to choose a case type, and based on the user's
+ * selection, it displays all other related case types. The relationships are represented in the
+ * adjacency matrix, which helps determine the possible related cases that may arise.
+ *
+ * @return `true` if the operation completes successfully.
+ */
+bool casesThatMayAriseMenu() {
+
+	clearScreen();
+	addEdge(0, 1);
+	addEdge(0, 2);
+	addEdge(0, 3);
+	addEdge(4, 5);
+	addEdge(4, 6);
+	addEdge(4, 7);
+	addEdge(8, 9);
+	addEdge(8, 10);
+	addEdge(8, 11);
+	addEdge(12, 13);
+	addEdge(12, 14);
+	addEdge(12, 15);
+	addEdge(16, 17);
+	addEdge(16, 18);
+	addEdge(16, 19);
+	addEdge(20, 21);
+	addEdge(20, 22);
+	addEdge(20, 23);
+	addEdge(24, 25);
+	addEdge(24, 26);
+	addEdge(24, 27);
+	addEdge(28, 29);
+	addEdge(28, 30);
+	addEdge(28, 31);
+	addEdge(32, 33);
+	addEdge(32, 34);
+	addEdge(32, 35);
+	addEdge(36, 37);
+	addEdge(36, 38);
+	addEdge(36, 39);
+	addEdge(40, 41);
+	addEdge(40, 42);
+	addEdge(40, 43);
+	printf("===== Cases That May Arise Menu =====\n\n");
+
+	printf("1-) %s\n", CaseTypeSCC[0].name);
+	printf("2-) %s\n", CaseTypeSCC[4].name);
+	printf("3-) %s\n", CaseTypeSCC[8].name);
+	printf("4-) %s\n", CaseTypeSCC[12].name);
+	printf("5-) %s\n", CaseTypeSCC[16].name);
+	printf("6-) %s\n", CaseTypeSCC[20].name);
+	printf("7-) %s\n", CaseTypeSCC[24].name);
+	printf("8-) %s\n", CaseTypeSCC[28].name);
+	printf("9-) %s\n", CaseTypeSCC[32].name);
+	printf("10-) %s\n", CaseTypeSCC[36].name);
+	printf("11-) %s\n", CaseTypeSCC[40].name);
+
+	int caseChoice;
+	printf("Please Make Your Choise (0-11): ");
+	caseChoice = getInput();
+
+	if (caseChoice >= 0 && caseChoice < 12) {
+		printf("Selected Case Type: %s\n\n", CaseTypeSCC[caseChoice * 4 - 4].name);
+
+		for (int i = caseChoice * 4 - 3; i < MAX; i++) {
+			if (disc[i] / MAX == disc[caseChoice] / MAX && i != caseChoice * 4 - 4) {
+
+				if (i % 4 == 0)
+				{
+					break;
+				}
+				printf("- %s\n", CaseTypeSCC[i].name);
+			}
+		}
+	}
+	else { printf("Invalid choice.\n"); }
+#ifndef UNIT_TESTING
+	printf("\n\nPlease press any key to return to the Case Tracking Menu...");
+	WAIT_FOR_KEY();
+#endif
+
+	return true;
+}
+
+/**
+ * @brief Creates a document for a specific legal case by taking additional details from the user.
+ *
+ * This function allows the user to create a document for a specific legal case by taking the case ID
+ * as input. It searches for the specified case in the file, and if found, displays the case details.
+ * The user is then prompted to enter details such as the winner, loser, decision, and sentence for
+ * the case. These details are then saved to a separate document file for future reference.
+ *
+ * @return `true` if the document is successfully created.
+ */
+bool createDocument()
+{
+	clearScreen();
+	FILE* file = fopen(FILE_NAME, "rb");
+
+	LegalCase currentCase;
+	CaseNode* head = NULL;
+	CaseNode* currentNode = NULL;
+	int caseCount = 0;
+
+	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
+		appendNode(&head, currentCase);
+		caseCount++;
+	}
+
+	currentNode = head;
+	printf("\n===== Current Cases =====\n");
+	while (currentNode != NULL) {
+		printCase(currentNode);
+		currentNode = currentNode->next;
+	}
+
+	int id;
+	printf("Enter Case ID to create a document for: ");
+	scanf("%d", &id);
+
+	rewind(file);
+	LegalCase selectedCase;
+	bool found = false;
+
+	while (fread(&selectedCase, sizeof(LegalCase), 1, file)) {
+		if (selectedCase.caseID == id) {
+			found = true;
+			break;
+		}
+	}
+
+	fclose(file);
+
+	if (!found) {
+		printf("Case ID not found!\n");
+#ifndef UNIT_TESTING
+		printf("Press any key to return to the menu...");
+		GETCHAR_IF_NOT_TESTING();
+#endif
+		return false;
+	}
+
+	clearScreen();
+	printf("\n===== Selected Case =====\n");
+	printf("Case ID: %d\n", selectedCase.caseID);
+	printf("Case Title: %s\n", selectedCase.caseTitle);
+	printf("Plaintiff: %s\n", selectedCase.plaintiff);
+	printf("Defendant: %s\n", selectedCase.defendant);
+	printf("Case Type: %s\n", selectedCase.caseType);
+	printf("Beginning Date: %s\n", selectedCase.date);
+	printf("Scheduled Hearing Date: %s\n", selectedCase.scheduled);
+	printf("-----------------------------\n");
+
+	char winner[100], loser[100], decision[200], sentence[200];
+
+	printf("Winner: ");
+	scanf(" %[^\n]%*c", winner);
+
+	printf("Loser: ");
+	scanf(" %[^\n]%*c", loser);
+
+	printf("Decision: ");
+	scanf(" %[^\n]%*c", decision);
+
+	printf("Sentence: ");
+	scanf(" %[^\n]%*c", sentence);
+
+	FILE* docFile = fopen("documents.bin", "ab");
+
+	fprintf(docFile, "Case ID: %d\n", selectedCase.caseID);
+	fprintf(docFile, "Case Title: %s\n", selectedCase.caseTitle);
+	fprintf(docFile, "Plaintiff: %s\n", selectedCase.plaintiff);
+	fprintf(docFile, "Defendant: %s\n", selectedCase.defendant);
+	fprintf(docFile, "Winner: %s\n", winner);
+	fprintf(docFile, "Loser: %s\n", loser);
+	fprintf(docFile, "Decision: %s\n", decision);
+	fprintf(docFile, "Sentence: %s\n", sentence);
+	fprintf(docFile, "-----------------------------\n");
+
+	fclose(docFile);
+
+	printf("Document created successfully!\n");
+#ifndef UNIT_TESTING
+	printf("Press any key to return to the menu...");
+	GETCHAR_IF_NOT_TESTING();
+#endif
+	return true;
+}
+
+/**
+ * @brief Displays the Documents Menu and handles user input for different document-related actions.
+ *
+ * This function displays a menu with options related to managing documents. It allows the user to
+ * choose between viewing all documents, searching for a document by title, searching by case ID, or exiting.
+ * Depending on the user's selection, it calls the appropriate functions.
+ *
+ * @return `true` when the user exits the menu.
+ */
+bool documents()
+{
+	int choice;
+	do
+	{
+		clearScreen();
+		printf("\n===== Case Tracking Menu =====\n");
+		printf("1. All Documents\n");
+		printf("2. Searching With Case Title \n");
+		printf("3. Searching With Id\n");
+		printf("4. Exit\n");
+		printf("\nEnter your choice: ");
+		choice = getInput();
+
+		switch (choice) {
+		case 1:allDocuments();break;case 2:searchingWithCaseTitle();break;case 3:searchByID();break;
+		case 4:
+			printf("Exiting...\n");
+			break;
+		default:
+			// Invalid choice - silently ignore in both test and normal modes
+			break;
+		}
+	} while (choice != 4);
+	return true;
+}
+
+/**
+ * @brief Displays all the documents stored in the system.
+ *
+ * This function reads all the documents from the "documents.bin" file and prints their content to the screen.
+ * It is used to provide an overview of all documents in the system for the user. If no documents are found,
+ * it notifies the user accordingly.
+ *
+ * @return `true` after displaying all the documents.
+ */
+bool allDocuments()
+{
+	clearScreen();
+
+	FILE* docFile = fopen("documents.bin", "rb");
+
+	printf("\n===== All Documents =====\n");
+
+	char line[256];
+	bool isEmpty = true;
+
+	while (fgets(line, sizeof(line), docFile)) {
+		printf("%s", line);
+		isEmpty = false;
+	}
+
+	fclose(docFile);
+
+#ifndef UNIT_TESTING
+	printf("\nPress any key to return to the menu...");
+	WAIT_FOR_KEY();
+#endif
+	return true;
 }
