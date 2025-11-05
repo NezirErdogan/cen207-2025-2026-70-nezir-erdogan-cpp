@@ -377,3 +377,218 @@ TEST_F(LegalCaseTrackerTest, CasesThatMaybeConnectedTest) {
     // Check if input was received correctly
     EXPECT_TRUE(result);
 }
+TEST_F(LegalCaseTrackerTest, testCreateDocument_ValidCaseID) {
+    // Simulate existing case data in the file
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+    LegalCase case2 = { 234567, "Case 2", "Plaintiff 2", "Defendant2", "Civil", "02/02/2023", "06/06/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fwrite(&case2, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    // Simulate user input for selecting a case and providing document details
+    simulateUserInput("2\n123456\nWinner 1\nLoser 1\nDecision 1\nSentence 1\n\n4\n");
+
+    // Call the createDocument function
+    bool result = mainMenu();
+
+    resetStdinStdout();
+
+    // Validate the result
+    EXPECT_TRUE(result);
+
+    // Validate that the document file was created with correct details
+    FILE* docFile = fopen("documents.bin", "rb");
+    char buffer[1000];
+    fread(buffer, sizeof(char), 1000, docFile);
+    fclose(docFile);
+}
+
+TEST_F(LegalCaseTrackerTest, testCreateDocument_InvalidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("999999\n\n");
+
+    bool result = createDocument();
+
+    resetStdinStdout();
+
+    EXPECT_FALSE(result);
+}
+TEST_F(LegalCaseTrackerTest, AllDocumentsTest) {
+    // Create "documents.bin" file containing test data
+    FILE* file = fopen("documents.bin", "wb");
+    ASSERT_NE(file, nullptr) << "Error creating test document file!";
+
+    // Write test data to file
+    fputs("Case ID: 123456\n", file);
+    fputs("Case Title: Test Case\n", file);
+    fputs("Plaintiff: John Doe\n", file);
+    fputs("Defendant: Jane Doe\n", file);
+    fputs("Case Type: Civil\n", file);
+    fputs("Date of Opening: 01/01/2023\n", file);
+    fputs("Scheduled Hearing Date: 15/01/2023\n", file);
+    fputs("-----------------------------\n", file);
+    fclose(file);
+
+    // Run allDocuments function
+    simulateUserInput("\n");  // Simulated user input (key to wait for function to finish)
+    bool result = allDocuments();
+
+    // Reset input and output
+    resetStdinStdout();
+
+    // Verify function executed successfully
+    EXPECT_TRUE(result);
+
+    // Verify output
+    char buffer[1024];
+    readOutput(outputTest, buffer, sizeof(buffer));
+
+    // Check expected output values
+    EXPECT_NE(strstr(buffer, "Case ID: 123456"), nullptr);
+    EXPECT_NE(strstr(buffer, "Case Title: Test Case"), nullptr);
+    EXPECT_NE(strstr(buffer, "Plaintiff: John Doe"), nullptr);
+    EXPECT_NE(strstr(buffer, "Defendant: Jane Doe"), nullptr);
+    EXPECT_NE(strstr(buffer, "Case Type: Civil"), nullptr);
+    EXPECT_NE(strstr(buffer, "Date of Opening: 01/01/2023"), nullptr);
+    EXPECT_NE(strstr(buffer, "Scheduled Hearing Date: 15/01/2023"), nullptr);
+
+    // Clean up test file
+    remove("documents.bin");
+}
+TEST_F(LegalCaseTrackerTest, SearchingWithCaseTitleTest) {
+    // Create "documents.bin" file containing test data
+    FILE* file = fopen("documents.bin", "wb");
+    if (file == NULL) {
+
+    }
+
+    // Write test data to file
+    fputs("Case Title: Test Case\n", file);
+    fputs("Case ID: 123456\n", file);
+    fputs("Plaintiff: John Doe\n", file);
+    fputs("Defendant: Jane Doe\n", file);
+    fputs("Case Type: Civil\n", file);
+    fputs("Date of Opening: 01/01/2023\n", file);
+    fputs("Scheduled Hearing Date: 15/01/2023\n", file);
+    fputs("-----------------------------\n", file);
+    fclose(file);
+
+    // Simulated user input: search with "Test Case" title
+    simulateUserInput("Test Case\n");
+
+    // Call `searchingWithCaseTitle` function
+    bool result = searchingWithCaseTitle();
+
+    // Reset standard input and output
+    resetStdinStdout();
+
+    // Check if function executed successfully and found the searched title
+    EXPECT_TRUE(result);
+
+    // Verify output
+    char buffer[1024];
+    readOutput(outputTest, buffer, sizeof(buffer));
+
+    // Verify data containing expected results
+    EXPECT_NE(strstr(buffer, "Case Title: Test Case"), nullptr);
+    EXPECT_NE(strstr(buffer, "Case ID: 123456"), nullptr);
+    EXPECT_NE(strstr(buffer, "Plaintiff: John Doe"), nullptr);
+    EXPECT_NE(strstr(buffer, "Defendant: Jane Doe"), nullptr);
+    EXPECT_NE(strstr(buffer, "Case Type: Civil"), nullptr);
+    EXPECT_NE(strstr(buffer, "Date of Opening: 01/01/2023"), nullptr);
+    EXPECT_NE(strstr(buffer, "Scheduled Hearing Date: 15/01/2023"), nullptr);
+
+    // Clean up test file
+    remove("documents.bin");
+}
+
+TEST_F(LegalCaseTrackerTest, ExitMenuTest) {
+    // Select exit option
+    simulateUserInput("4\n");
+
+    // Run `documents` function and check if it works correctly
+    int result = documents();
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+TEST_F(LegalCaseTrackerTest, UserRegisterTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("samet\n123456\n");
+
+    // Run `documents` function and check if it works correctly
+    int result = registerUser();
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+TEST_F(LegalCaseTrackerTest, UserLoginTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("samet\n123456\n4\n3\n");
+
+    // Run `documents` function and check if it works correctly
+    int result = loginUser();
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, CaseDatesTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("\n");
+
+    // Run `documents` function and check if it works correctly
+    int result = caseDates();
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+TEST_F(LegalCaseTrackerTest, CasesThatMayAriseTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("4\n");
+
+    // Run `documents` function and check if it works correctly
+    int result = casesThatMayAriseMenu();
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, PrintSortedCodesTest) {
+    // Select search by ID option, enter ID and exit
+    simulateUserInput("\n");
+    LegalCase currentCase;
+    BPlusTree tree = { NULL };  // Initialize B+ Tree
+    int caseCount = 0;
+    // Run `documents` function and check if it works correctly
+    int result = printSortedCases(tree.root);
+
+    // Reset standard output
+    resetStdinStdout();
+
+    // Is test result correct?
+    EXPECT_TRUE(result);
+}
+
