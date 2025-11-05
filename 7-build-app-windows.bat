@@ -62,20 +62,45 @@ echo Run Documentation Coverage Report Generator for Unit Tests
 call reportgenerator "-title:Legalcase Library Test Documentation Coverage Report (Windows)" "-reports:**/lcov_doxygen_test_win.info" "-targetdir:docs/coverxygentestwin" "-reporttypes:Html" "-filefilters:-*.md;-*.xml;-*[generated];-*build*" "-historydir:report_doc_test_hist_win"
 call reportgenerator "-reports:**/lcov_doxygen_test_win.info" "-targetdir:assets/doccoveragetestwin" "-reporttypes:Badges" "-filefilters:-*.md;-*.xml;-*[generated];-*build*"
 
+rem Clean up existing executables to prevent linker errors (file in use)
+rem This is safe: only deletes if file exists, and only before linking
+rem If file doesn't exist, command does nothing (2>nul suppresses errors)
+if exist "build_win\build\Debug\legalcaseapp.exe" (
+    echo Attempting to close legalcaseapp.exe if running...
+    taskkill /F /IM legalcaseapp.exe >nul 2>&1
+    timeout /t 1 /nobreak >nul 2>&1
+    del /F /Q "build_win\build\Debug\legalcaseapp.exe" 2>nul
+)
+if exist "build_win\build\Release\legalcaseapp.exe" (
+    taskkill /F /IM legalcaseapp.exe >nul 2>&1
+    timeout /t 1 /nobreak >nul 2>&1
+    del /F /Q "build_win\build\Release\legalcaseapp.exe" 2>nul
+)
+if exist "build_win\build\Debug\legalcase_tests.exe" (
+    taskkill /F /IM legalcase_tests.exe >nul 2>&1
+    timeout /t 1 /nobreak >nul 2>&1
+    del /F /Q "build_win\build\Debug\legalcase_tests.exe" 2>nul
+)
+if exist "build_win\build\Release\legalcase_tests.exe" (
+    taskkill /F /IM legalcase_tests.exe >nul 2>&1
+    timeout /t 1 /nobreak >nul 2>&1
+    del /F /Q "build_win\build\Release\legalcase_tests.exe" 2>nul
+)
+
 echo Testing Application with Coverage
 echo Configure CMAKE
 call cmake -B build_win -DCMAKE_BUILD_TYPE=Debug -G "Visual Studio 17 2022" -DCMAKE_INSTALL_PREFIX:PATH=publish_win
 echo Build CMAKE Debug/Release
-call cmake --build build_win --config Debug -j4
-call cmake --build build_win --config Release -j4
+call cmake --build build_win --config Debug -j1
+call cmake --build build_win --config Release -j1
 rem call cmake --install build_win --strip
 start "Install Debug" cmake --install build_win --config Debug --strip
 start "Install Release" cmake --install build_win --config Release --strip
 echo Test CMAKE
 cd build_win
 :: Test are already run with OpenCppCoverage...
-::call ctest -C Debug -j4 --output-on-failure --output-log test_results_windows.log
-call ctest -C Debug -j4 --output-junit testResults_windows.xml --output-log test_results_windows.log
+::call ctest -C Debug -j1 --output-on-failure --output-log test_results_windows.log
+call ctest -C Debug -j1 --output-junit testResults_windows.xml --output-log test_results_windows.log
 call junit2html testResults_windows.xml testResults_windows.html
 call copy testResults_windows.html "..\docs\testresultswin\index.html"
 cd ..

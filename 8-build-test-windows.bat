@@ -16,6 +16,7 @@ mkdir release_win
 mkdir build_win
 
 echo Folders are Recreated successfully.
+rem Note: build_win folder is already deleted above, so executables don't exist yet
 
 echo Testing Application with Coverage
 echo Configure CMAKE
@@ -29,16 +30,33 @@ cd build_win
 call ctest -C Debug --output-on-failure
 cd ..
 
+echo Create the "docs" folder and its contents for coverage reports
+if not exist "docs" mkdir docs
+if not exist "docs\coveragereportlibwin" mkdir docs\coveragereportlibwin
+if not exist "docs\coveragereporttestwin" mkdir docs\coveragereporttestwin
+
 echo Running Test Executable
 
 call .\publish_win\bin\utility_tests.exe
 call .\publish_win\bin\legalcase_tests.exe
 call .\publish_win\bin\legalcaseapp.exe
 
+echo Generate Test Coverage Data for Utility
+call OpenCppCoverage.exe --export_type=binary:utility_tests_unit_win.cov --sources src\utility\src --sources src\utility\header --sources src\tests\utility -- build_win\build\Debug\utility_tests.exe
+
+echo Generate Test Coverage Data for Legalcase
+call OpenCppCoverage.exe --export_type=binary:legalcase_tests_unit_win.cov --sources src\legalcase\src --sources src\legalcase\header --sources src\tests\legalcase -- build_win\build\Debug\legalcase_tests.exe
+
+echo Generate Test Coverage Data for Legalcase App and Combine Results
+call OpenCppCoverage.exe --input_coverage=utility_tests_unit_win.cov --input_coverage=legalcase_tests_unit_win.cov --export_type=cobertura:legalcaseapp_unit_win_cobertura.xml --sources src\utility\src --sources src\utility\header --sources src\legalcase\src --sources src\legalcase\header --sources src\legalcaseapp\src --sources src\legalcaseapp\header --sources src\tests\utility --sources src\tests\legalcase -- build_win\build\Debug\legalcaseapp.exe
+
+echo Generate Unit Test Coverage Report
+call reportgenerator "-title:Legalcase Library Unit Test Coverage Report (Windows)" "-targetdir:docs/coveragereportlibwin" "-reporttypes:Html" "-reports:**/legalcaseapp_unit_win_cobertura.xml" "-sourcedirs:src/utility/src;src/utility/header;src/legalcase/src;src/legalcase/header;src/legalcaseapp/src;src/legalcaseapp/header;src/tests/utility;src/tests/legalcase" "-filefilters:-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h;-*build*" "-historydir:report_test_hist_win"
+
 echo Files and folders copied successfully.
 
 echo Package Publish Windows Binaries
-tar -czvf release\windows-publish-binaries.tar.gz -C publish .
+tar -czvf release_win\windows-publish-binaries.tar.gz -C publish_win .
 
 echo Package Publish Windows Binaries
 call robocopy src\utility\header "build_win\build\Release" /E
