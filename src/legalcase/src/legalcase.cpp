@@ -2094,3 +2094,286 @@ void encodePassword(const char* password, char* encodedPassword) {
 		}
 	}
 }
+
+/**
+ * @brief Registers a new user by storing their username and encoded password.
+ *
+ * This function prompts the user for a username and password, encodes the password using Huffman encoding,
+ * and stores the username and encoded password in a file ("user_data.huff").
+ *
+ * @return `true` if the user is successfully registered.
+ */
+bool registerUser() {
+	char username[50], password[50], encodedPassword[MAX_CODE_LENGTH];
+
+	clearScreen();
+	printf("\n--- Register ---\n");
+	printf("Enter username: ");
+	scanf("%s", username);
+	printf("Enter password: ");
+	scanf("%s", password);
+
+	encodePassword(password, encodedPassword);
+
+	FILE* fp = fopen("user_data.huff", "ab");
+
+	fprintf(fp, "%s:%s\n", username, encodedPassword);
+	fclose(fp);
+
+	printf("User registered successfully!\n");
+#ifndef UNIT_TESTING
+	printf("Please press any key to return to the User Authentication Menu...");
+	WAIT_FOR_KEY();
+#endif
+	return true;
+}
+
+/**
+ * @brief Authenticates a user by comparing the provided credentials with stored data.
+ *
+ * This function prompts the user for a username and password, encodes the password, and then compares
+ * the encoded credentials with the stored records in "user_data.huff". If a match is found, the user is logged in successfully.
+ *
+ * @return `true` if the login is successful, otherwise `false`.
+ */
+bool loginUser() {
+	char username[50], password[50], encodedPassword[MAX_CODE_LENGTH];
+	char storedUsername[50], storedPassword[MAX_CODE_LENGTH];
+	int found = 0;
+
+	clearScreen();
+	printf("\n--- Login ---\n");
+	printf("Enter username: ");
+	scanf("%s", username);
+	printf("Enter password: ");
+	scanf("%s", password);
+
+	encodePassword(password, encodedPassword);
+	FILE* fp = fopen("user_data.huff", "rb");
+
+	while (fscanf(fp, "%[^:]:%s\n", storedUsername, storedPassword) != EOF) {
+
+		if (strcmp(username, storedUsername) == 0 && strcmp(encodedPassword, storedPassword) == 0) {
+			found = 1;
+			break;
+		}
+	}
+	fclose(fp);
+
+	if (found) {
+		printf("Login successful!\n");
+#ifndef UNIT_TESTING
+		printf("Please press any key to return to the  Menu...");
+		WAIT_FOR_KEY();
+#endif
+		return true;;
+	}
+
+	else {
+		printf("Login failed!\n");
+#ifndef UNIT_TESTING
+		printf("\n\nPlease press any key to return to the User Authentication Menu...");
+		WAIT_FOR_KEY();
+#endif
+		return false;
+	}return true;
+
+
+
+}
+
+/**
+ * @brief Main entry point for the user authentication system.
+ *
+ * This function displays the main entry menu for the user authentication system, allowing users to
+ * register, log in, or exit the system. Based on user input, it calls the appropriate functions
+ * (`registerUser`, `loginUser`, or `mainMenu`). The loop continues until the user chooses to exit.
+ *
+ * @return `true` if the operation completes successfully.
+ */
+bool mainEntry() {
+	int choice;
+
+	do {
+		clearScreen();
+		printf("\n===== User Authentication System =====\n");
+		printf("1. Register\n");
+		printf("2. Login\n");
+		printf("3. Exit\n");
+		printf("\nEnter your choice: ");
+		choice = getInput();
+
+		switch (choice) {
+		case 1:registerUser();break;case 2:if (loginUser()) { mainMenu(); }break;
+
+		case 3:
+			printf("Exiting...\n");
+			break;
+		default:
+			// Invalid choice - silently ignore in both test and normal modes
+			break;
+		}
+	} while (choice != 3);
+
+	return true;
+}
+
+/**
+ * @brief Reads the output from a file and stores it in a buffer.
+ *
+ * This function reads the contents of a file specified by the `outputFilePath` parameter and stores
+ * it in the provided buffer. It replaces any form feed characters (`\f`) with an empty character.
+ * The function ensures the buffer is null-terminated for proper string handling.
+ *
+ * @param outputFilePath A pointer to the path of the file to be read.
+ * @param buffer A pointer to the buffer where the file content will be stored.
+ * @param bufferSize The size of the buffer.
+ * @return Always returns `0`.
+ */
+int readOutput(const char* outputFilePath, char* buffer, size_t bufferSize) {
+	FILE* fileoutput = fopen(outputFilePath, "rb");
+
+	size_t charsRead = fread(buffer, sizeof(char), bufferSize - 1, fileoutput);
+	fclose(fileoutput);
+	buffer[charsRead] = '\0';
+
+	char* src = buffer;
+	char* dst = buffer;
+
+	while (*src) {
+		if (*src != '\f') {
+			*dst++ = *src;
+		}
+		src++;
+	}
+
+	*dst = '\0';
+	return 0;
+}
+
+/**
+ * @brief Performs XOR operation on two pointers to obtain a combined address.
+ *
+ * This function takes two pointers (`a` and `b`) and returns the XOR of their addresses.
+ * It is used in the implementation of a doubly linked list with a single pointer (`both` field)
+ * to store addresses, effectively reducing the memory footprint.
+ *
+ * @param a Pointer to the first `PlaintiffNode`.
+ * @param b Pointer to the second `PlaintiffNode`.
+ * @return The XOR result of the two pointers.
+ */
+PlaintiffNode* XOR(PlaintiffNode* a, PlaintiffNode* b) {
+	return (PlaintiffNode*)((uintptr_t)(a) ^ (uintptr_t)(b));
+}
+
+/**
+ * @brief Adds a new plaintiff node to the XOR linked list.
+ *
+ * This function adds a new plaintiff node containing `LegalCase` data to the beginning of the XOR linked list.
+ * It updates the `both` pointers of the nodes accordingly to maintain the XOR list property.
+ *
+ * @param head A pointer to the head of the XOR linked list.
+ * @param data The legal case data to be added to the new node.
+ */
+void addPlaintiffNode(PlaintiffNode** head, LegalCase data) {
+	PlaintiffNode* newNode = (PlaintiffNode*)malloc(sizeof(PlaintiffNode));
+	newNode->data = data;
+	newNode->both = *head;
+
+	if (*head != NULL) {
+		(*head)->both = XOR(newNode, (*head)->both);
+	}
+	*head = newNode;
+}
+
+/**
+ * @brief Prints the details of a plaintiff node.
+ *
+ * This function prints the case ID and the plaintiff name of the given plaintiff node.
+ * It is used to display the details of each plaintiff in the XOR linked list.
+ *
+ * @param node A pointer to the `PlaintiffNode` to be printed.
+ */
+void printPlaintiff(PlaintiffNode* node) {
+	printf("Case ID: %d\n", node->data.caseID);
+	printf("Plaintiff: %s\n", node->data.plaintiff);
+	printf("-----------------------------\n");
+}
+
+/**
+ * @brief Displays all plaintiffs in the XOR linked list.
+ *
+ * This function reads all plaintiffs from the `cases.bin` file and adds them to an XOR linked list.
+ * It allows the user to navigate through the list of plaintiffs using the options 'P' for previous,
+ * 'N' for next, and 'Q' to quit. The function provides an interactive way to view all plaintiffs stored in the system.
+ *
+ * @return `true` when the operation completes successfully.
+ */
+bool displayPlaintiffs() {
+	clearScreen();
+	FILE* file = fopen(FILE_NAME, "rb");
+
+	LegalCase currentCase;
+	PlaintiffNode* head = NULL;
+
+	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
+		if (strlen(currentCase.plaintiff) > 0) {
+			addPlaintiffNode(&head, currentCase);
+		}
+	}
+	fclose(file);
+
+	PlaintiffNode* current = head;
+	PlaintiffNode* prev = NULL;
+	PlaintiffNode* next = NULL;
+
+	char choice;
+	while (1) {
+		clearScreen();
+		printPlaintiff(current);
+
+		printf("Options:\n");
+		if (XOR(prev, current->both) != NULL) {
+			printf("P - Previous plaintiff\n");
+		}
+		if (XOR(next, current->both) != NULL) {
+			printf("N - Next plaintiff\n");
+		}
+		printf("Q - Quit\n");
+		printf("Enter your choice: ");
+		scanf(" %c", &choice);
+
+		if (choice == 'P' || choice == 'p') {
+			next = current;
+			current = XOR(prev, current->both);
+			prev = next;
+		}
+		else if (choice == 'N' || choice == 'n') {
+			prev = current;
+			current = XOR(next, current->both);
+			next = prev;
+		}
+		else if (choice == 'Q' || choice == 'q') {
+			break;
+		}
+
+		else {
+			// Invalid choice - silently ignore in both test and normal modes
+		}
+	}
+
+	return true;
+}
+
+//Eger hoca görmek isterse
+//void printHashTable() {
+//	printf("\nHash Table:\n");
+//	for (int i = 0; i < TABLE_SIZE; i++) {
+//		if (hashTableProbing[i] != -1) {
+//			printf("Index %d: Case ID %d\n", i, hashTableProbing[i]);
+//		}
+//		else {
+//			printf("Index %d: Empty\n", i);
+//		}
+//	}
+//}
