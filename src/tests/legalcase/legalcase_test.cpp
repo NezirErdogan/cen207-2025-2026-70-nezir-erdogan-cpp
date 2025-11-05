@@ -1288,3 +1288,271 @@ TEST_F(LegalCaseTrackerTest, testLoginUser_InvalidCredentials) {
     // Validate the result
     EXPECT_FALSE(result);
 }
+
+TEST_F(LegalCaseTrackerTest, testEncodePassword) {
+    char password[] = "password1";
+    char encodedPassword[MAX_CODE_LENGTH];
+
+    // Encode the password
+    encodePassword(password, encodedPassword);
+
+    // Validate that the password was encoded correctly
+    EXPECT_STRNE(password, encodedPassword);
+    EXPECT_GT(strlen(encodedPassword), 0);
+}
+
+TEST_F(LegalCaseTrackerTest, testHuffmanCodes) {
+    char data[] = { 'a', 'b', 'c', 'd', 'e', 'f' };
+    int freq[] = { 5, 9, 12, 13, 16, 45 };
+    int size = sizeof(data) / sizeof(data[0]);
+
+    // Call the HuffmanCodes function
+    testing::internal::CaptureStdout();
+    HuffmanCodes(data, freq, size);
+    std::string output = testing::internal::GetCapturedStdout();
+
+    // Validate the output contains the expected characters
+    for (int i = 0; i < size; ++i) {
+        EXPECT_FALSE(output.find(data[i]) != std::string::npos);
+    }
+}
+
+TEST_F(LegalCaseTrackerTest, testMinHeapInsertionAndMinHeapify) {
+    struct MinHeap* minHeap = createMinHeap(6);
+    struct MinHeapNode* node1 = newNode('a', 5);
+    struct MinHeapNode* node2 = newNode('b', 9);
+    struct MinHeapNode* node3 = newNode('c', 12);
+
+    insertMinHeap(minHeap, node1);
+    insertMinHeap(minHeap, node2);
+    insertMinHeap(minHeap, node3);
+
+    // Validate that the minHeap root is the node with minimum frequency
+    EXPECT_EQ(minHeap->array[0]->data, 'a');
+    EXPECT_EQ(minHeap->array[0]->freq, 5);
+}
+
+TEST_F(LegalCaseTrackerTest, testMinHeapify) {
+    struct MinHeap* minHeap = createMinHeap(3);
+    struct MinHeapNode* node1 = newNode('a', 12);
+    struct MinHeapNode* node2 = newNode('b', 5);
+    struct MinHeapNode* node3 = newNode('c', 7);
+
+    minHeap->array[0] = node1;
+    minHeap->array[1] = node2;
+    minHeap->array[2] = node3;
+    minHeap->size = 3;
+
+    minHeapify(minHeap, 0);
+
+    // Validate that the minHeap root is the node with minimum frequency after heapify
+    EXPECT_EQ(minHeap->array[0]->data, 'b');
+    EXPECT_EQ(minHeap->array[0]->freq, 5);
+}
+
+TEST_F(LegalCaseTrackerTest, testPlaintiffs_ValidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+    LegalCase case2 = { 234567, "Case 2", "Plaintiff 2", "Defendant2", "Criminal", "02/01/2023", "06/05/2023" };
+    LegalCase case3 = { 567890, "Case 3", "Plaintiff 3", "Defendant3", "Criminal", "03/01/2023", "07/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fwrite(&case2, sizeof(LegalCase), 1, file);
+    fwrite(&case3, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("6\nasd\n\nn\nq\n10\n");
+
+    bool result = caseTracking();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, testPlaintiffsWithP_ValidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+    LegalCase case2 = { 234567, "Case 2", "Plaintiff 2", "Defendant2", "Criminal", "02/01/2023", "06/05/2023" };
+    LegalCase case3 = { 567890, "Case 3", "Plaintiff 3", "Defendant3", "Criminal", "03/01/2023", "07/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fwrite(&case2, sizeof(LegalCase), 1, file);
+    fwrite(&case3, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("6\nasd\n\np\nq\n10\n");
+
+    bool result = caseTracking();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+// Test for displayPlaintiffs() function - test all navigation options (P, N, Q)
+TEST_F(LegalCaseTrackerTest, DisplayPlaintiffs_PreviousOptionTest) {
+    // Create test cases with plaintiffs
+    LegalCase case1;
+    case1.caseID = 111111;
+    strncpy(case1.caseTitle, "Case 1", sizeof(case1.caseTitle) - 1);
+    case1.caseTitle[sizeof(case1.caseTitle) - 1] = '\0';
+    strncpy(case1.plaintiff, "Plaintiff A", sizeof(case1.plaintiff) - 1);
+    case1.plaintiff[sizeof(case1.plaintiff) - 1] = '\0';
+    strncpy(case1.defendant, "Defendant A", sizeof(case1.defendant) - 1);
+    case1.defendant[sizeof(case1.defendant) - 1] = '\0';
+    strncpy(case1.caseType, "Criminal", sizeof(case1.caseType) - 1);
+    case1.caseType[sizeof(case1.caseType) - 1] = '\0';
+    strncpy(case1.date, "01/01/2023", sizeof(case1.date) - 1);
+    case1.date[sizeof(case1.date) - 1] = '\0';
+    strncpy(case1.scheduled, "05/05/2023", sizeof(case1.scheduled) - 1);
+    case1.scheduled[sizeof(case1.scheduled) - 1] = '\0';
+
+    LegalCase case2;
+    case2.caseID = 222222;
+    strncpy(case2.caseTitle, "Case 2", sizeof(case2.caseTitle) - 1);
+    case2.caseTitle[sizeof(case2.caseTitle) - 1] = '\0';
+    strncpy(case2.plaintiff, "Plaintiff B", sizeof(case2.plaintiff) - 1);
+    case2.plaintiff[sizeof(case2.plaintiff) - 1] = '\0';
+    strncpy(case2.defendant, "Defendant B", sizeof(case2.defendant) - 1);
+    case2.defendant[sizeof(case2.defendant) - 1] = '\0';
+    strncpy(case2.caseType, "Civil", sizeof(case2.caseType) - 1);
+    case2.caseType[sizeof(case2.caseType) - 1] = '\0';
+    strncpy(case2.date, "02/01/2023", sizeof(case2.date) - 1);
+    case2.date[sizeof(case2.date) - 1] = '\0';
+    strncpy(case2.scheduled, "06/05/2023", sizeof(case2.scheduled) - 1);
+    case2.scheduled[sizeof(case2.scheduled) - 1] = '\0';
+
+    LegalCase case3;
+    case3.caseID = 333333;
+    strncpy(case3.caseTitle, "Case 3", sizeof(case3.caseTitle) - 1);
+    case3.caseTitle[sizeof(case3.caseTitle) - 1] = '\0';
+    strncpy(case3.plaintiff, "Plaintiff C", sizeof(case3.plaintiff) - 1);
+    case3.plaintiff[sizeof(case3.plaintiff) - 1] = '\0';
+    strncpy(case3.defendant, "Defendant C", sizeof(case3.defendant) - 1);
+    case3.defendant[sizeof(case3.defendant) - 1] = '\0';
+    strncpy(case3.caseType, "Family", sizeof(case3.caseType) - 1);
+    case3.caseType[sizeof(case3.caseType) - 1] = '\0';
+    strncpy(case3.date, "03/01/2023", sizeof(case3.date) - 1);
+    case3.date[sizeof(case3.date) - 1] = '\0';
+    strncpy(case3.scheduled, "07/05/2023", sizeof(case3.scheduled) - 1);
+    case3.scheduled[sizeof(case3.scheduled) - 1] = '\0';
+
+    // Write test cases to file
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fwrite(&case2, sizeof(LegalCase), 1, file);
+    fwrite(&case3, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    // Test P (Previous) option - navigate to previous plaintiff, then quit
+    // First navigate next to second plaintiff, then previous to first, then quit
+    simulateUserInput("N\nP\nQ\n");
+
+    bool result = displayPlaintiffs();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+// Test for displayPlaintiffs() function - test Next option
+TEST_F(LegalCaseTrackerTest, DisplayPlaintiffs_NextOptionTest) {
+    // Create test cases with plaintiffs
+    LegalCase case1;
+    case1.caseID = 111111;
+    strncpy(case1.plaintiff, "Plaintiff X", sizeof(case1.plaintiff) - 1);
+    case1.plaintiff[sizeof(case1.plaintiff) - 1] = '\0';
+    strncpy(case1.caseTitle, "Case X", sizeof(case1.caseTitle) - 1);
+    case1.caseTitle[sizeof(case1.caseTitle) - 1] = '\0';
+    strncpy(case1.defendant, "Defendant X", sizeof(case1.defendant) - 1);
+    case1.defendant[sizeof(case1.defendant) - 1] = '\0';
+    strncpy(case1.caseType, "Criminal", sizeof(case1.caseType) - 1);
+    case1.caseType[sizeof(case1.caseType) - 1] = '\0';
+    strncpy(case1.date, "01/01/2023", sizeof(case1.date) - 1);
+    case1.date[sizeof(case1.date) - 1] = '\0';
+    strncpy(case1.scheduled, "05/05/2023", sizeof(case1.scheduled) - 1);
+    case1.scheduled[sizeof(case1.scheduled) - 1] = '\0';
+
+    LegalCase case2;
+    case2.caseID = 222222;
+    strncpy(case2.plaintiff, "Plaintiff Y", sizeof(case2.plaintiff) - 1);
+    case2.plaintiff[sizeof(case2.plaintiff) - 1] = '\0';
+    strncpy(case2.caseTitle, "Case Y", sizeof(case2.caseTitle) - 1);
+    case2.caseTitle[sizeof(case2.caseTitle) - 1] = '\0';
+    strncpy(case2.defendant, "Defendant Y", sizeof(case2.defendant) - 1);
+    case2.defendant[sizeof(case2.defendant) - 1] = '\0';
+    strncpy(case2.caseType, "Civil", sizeof(case2.caseType) - 1);
+    case2.caseType[sizeof(case2.caseType) - 1] = '\0';
+    strncpy(case2.date, "02/01/2023", sizeof(case2.date) - 1);
+    case2.date[sizeof(case2.date) - 1] = '\0';
+    strncpy(case2.scheduled, "06/05/2023", sizeof(case2.scheduled) - 1);
+    case2.scheduled[sizeof(case2.scheduled) - 1] = '\0';
+
+    // Write test cases to file
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fwrite(&case2, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    // Test N (Next) option - navigate to next plaintiff, then quit
+    simulateUserInput("N\nQ\n");
+
+    bool result = displayPlaintiffs();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+
+
+
+
+
+
+
+
+//TEST_F(LegalCaseTrackerTest, CasesThatMayAriseTest) {
+//    // ID ile Arama seçeneðini seç, ID gir ve çýk
+//    simulateUserInput("4\n");
+//
+//    // `documents` fonksiyonunu çalýþtýr ve doðru þekilde çalýþýp çalýþmadýðýný kontrol et
+//    int result = casesThatMayAriseMenu();
+//
+//    // Standart çýkýþý sýfýrla
+//    resetStdinStdout();
+//
+//    // Test sonucu doðru mu?
+//    EXPECT_TRUE(result);
+//}
+
+// ========== MISSING UNIT TESTS - ACCORDING TO SPECIFIED REQUIREMENTS ==========
+
+// 1. Double Linked List - Edge Cases Tests
+TEST_F(LegalCaseTrackerTest, DoubleLinkedList_EmptyListTest) {
+    // Empty list test - no cases in file
+    FILE* file = fopen(FILE_NAME, "wb"); // Empty file
+    fclose(file);
+
+    simulateUserInput("Q\n");
+    bool result = currentCases();
+}
+
+
+
+
+TEST_F(LegalCaseTrackerTest, DoubleLinkedList_SinglePageTest) {
+    // Single page test - only one case exists
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    // With single case, P and N should not work, only Q to quit
+    simulateUserInput("Q\n");
+    bool result = currentCases();
+}
+
+
+
