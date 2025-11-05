@@ -210,3 +210,170 @@ TEST_F(LegalCaseTrackerTest, InitializeSparseMatrixTest) {
         }
     }
 }
+
+TEST_F(LegalCaseTrackerTest, FindNextAvailableDateTest) {
+    int day, month, year;
+    findNextAvailableDate(&day, &month, &year);
+
+    // Assume first available date is January 1, 2024
+    EXPECT_EQ(day, 1);
+    EXPECT_EQ(month, 1);
+    EXPECT_EQ(year, 2024);
+    EXPECT_EQ(sparseMatrix[0][0][0], 1); // Check if marked in sparse matrix
+
+    // Find next available date
+    findNextAvailableDate(&day, &month, &year);
+
+    // Assume next available date is January 2, 2024
+    EXPECT_EQ(day, 2);
+    EXPECT_EQ(month, 1);
+    EXPECT_EQ(year, 2024);
+    EXPECT_EQ(sparseMatrix[0][0][1], 1); // Check if marked in sparse matrix
+}
+
+TEST_F(LegalCaseTrackerTest, SparseMatrixBoundaryTest) {
+    int day, month, year;
+    // Mark all days
+    for (int y = 0; y < MAX_YEARS; y++) {
+        for (int m = 0; m < MAX_MONTHS; m++) {
+            for (int d = 0; d < MAX_DAYS; d++) {
+                sparseMatrix[y][m][d] = 1; // All days full
+            }
+        }
+    }
+
+    // Verify no empty days remain
+    findNextAvailableDate(&day, &month, &year);
+    EXPECT_FALSE(isValidDate(day, month, year)); // No valid date can be found
+}
+
+TEST_F(LegalCaseTrackerTest, testAddCaseQuadraticProbing_ValidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("1\n1\nCase 1\nPlaintiff 1\nDefendant1\nCriminal\n01/01/2023\n\n10\n");
+
+    bool result = caseTracking();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, testAddCaseProgressiveOverflow_ValidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("2\nCase 1\nPlaintiff 1\nDefendant1\nCriminal\n01/01/2023\n\n");
+
+    bool result = addCase();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, testAddCaseLinearProbing_ValidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("3\nCase 1\nPlaintiff 1\nDefendant1\nCriminal\n01/01/2023\n\n");
+
+    bool result = addCase();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, testAddCaseDoubleHashing_ValidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("4\nCase 1\nPlaintiff 1\nDefendant1\nCriminal\n01/01/2023\n\n");
+
+    bool result = addCase();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, testAddCaseDefaultingQuadraticProbing_ValidInput) {
+    LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
+
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&case1, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    simulateUserInput("123\nCase 1\nPlaintiff 1\nDefendant1\nCriminal\n01/20/2023\n01/01/2023\n\n");
+
+    bool result = addCase();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, CurrentCasesTest) {
+    // Simulated valid input (e.g., 5)
+    simulateUserInput("p\nn\nQ\n");
+
+    // Call getInput function
+    int result = currentCases();
+
+    // Reset standard input and output
+    resetStdinStdout();
+
+    // Check if input was received correctly
+    EXPECT_TRUE(result);
+}
+
+TEST_F(LegalCaseTrackerTest, CompareDatesTest) {
+    LegalCase arr[10];
+    int i = 0; // Initialize with valid index value
+    int largest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
+
+    // Check array bounds
+    if (left >= 10 || right >= 10) {
+
+    }
+
+    // Assign valid dates to scheduled field
+    strcpy(arr[left].scheduled, "01/01/2023");
+    strcpy(arr[largest].scheduled, "01/01/2022");
+
+    // Compare dates
+    int result = compareDates(arr[left].scheduled, arr[largest].scheduled);
+
+    // Check if input was received correctly
+    EXPECT_GT(result, 0); // Check if date is greater
+}
+
+TEST_F(LegalCaseTrackerTest, CasesThatMaybeConnectedTest) {
+    // Simulated valid input - select case type 0 (valid choice 0-11)
+    simulateUserInput("0\n");
+
+    // Call casesThatMayBeConnectedMenu function
+    bool result = casesThatMayBeConnectedMenu();
+
+    // Reset standard input and output
+    resetStdinStdout();
+
+    // Check if input was received correctly
+    EXPECT_TRUE(result);
+}
