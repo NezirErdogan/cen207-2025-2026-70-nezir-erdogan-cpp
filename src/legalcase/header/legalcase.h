@@ -84,3 +84,47 @@ typedef struct {
     int id;
     char name[40];
 } CaseTypeForSCC;
+
+// Hash table'ı burada extern ile bildiriyoruz
+extern HashTableEntry* hashTable[TABLE_SIZE];
+
+// Hash table fonksiyonlarını bildiriyoruz
+unsigned int hash(int caseID);
+void insertIntoHashTable(LegalCase newCase);
+LegalCase* searchInHashTable(int caseID);
+void deleteFromHashTable(int caseID);
+
+
+
+// Şifreyi Huffman kodlarına dönüştürüp kaydetmek için yapı
+typedef struct {
+    char character;
+    char code[MAX_CODE_LENGTH];
+} HuffmanCode;
+
+
+extern HuffmanCode huffmanCodes[256]; // Huffman kodlarını sakla
+
+#define MAX_TREE_HT 100
+
+// Huffman tree node
+struct MinHeapNode {
+    char data;
+    unsigned freq;
+    struct MinHeapNode* left, * right;
+};
+
+// MinHeap: Min Heap (küçük heap)
+struct MinHeap {
+    unsigned size;
+    unsigned capacity;
+    struct MinHeapNode** array;
+};
+
+// Her dava türü için bir numaralandırma (enum)
+typedef enum {
+    Criminal, Civil, Commercial, Administrative,
+    Divorce, Custody, Traffic, Dismissal,
+    Compensation, Inheritance, TitleDeed,
+    NUM_CASE_TYPES
+} CaseType;

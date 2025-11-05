@@ -35,7 +35,6 @@ void clearScreen() {
 	system("clear");
 #endif
 }
-
 /**
  * @brief Gets user input as an integer value.
  *
@@ -462,4 +461,335 @@ bool addCase() {
 	GETCHAR_IF_NOT_TESTING();
 #endif
 	return true;
+}
+
+DeletedCasesStack deletedCasesStack = { -1 };
+
+/**
+ * @brief Pushes a deleted case onto the deleted cases stack.
+ *
+ * This function adds a deleted case to the top of the stack for undo purposes.
+ * If the stack is not full, the case is pushed onto the stack.
+ *
+ * @param deletedCase The case that was deleted.
+ */
+void pushDeletedCase(LegalCase deletedCase) {
+	if (deletedCasesStack.top < STACK_SIZE - 1) {
+		deletedCasesStack.cases[++deletedCasesStack.top] = deletedCase;
+	}
+}
+
+/**
+ * @brief Pops the last deleted case from the deleted cases stack.
+ *
+ * This function removes and returns the most recently deleted case from the stack.
+ *
+ * @return The most recently deleted case.
+ */
+LegalCase popDeletedCase() {
+	return deletedCasesStack.cases[deletedCasesStack.top--];
+}
+
+/**
+ * @brief Deletes a case by its case ID.
+ *
+ * This function deletes a case from the case file based on the user's input for a case ID.
+ * If the case is found, it is removed from the file, and its details are pushed onto the deleted cases stack
+ * for potential undo purposes. The hash table entry is also updated accordingly.
+ *
+ * @return `true` when the delete operation is complete.
+ */
+bool deleteCase() {
+	clearScreen();
+	int id;
+	printf("Enter Case ID to delete: ");
+	scanf("%d", &id);
+
+	FILE* file = fopen(FILE_NAME, "rb");
+	FILE* tempFile = fopen("temp.bin", "wb");
+
+	LegalCase currentCase;
+	bool found = false;
+
+	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
+		if (currentCase.caseID == id) {
+			found = true;
+			pushDeletedCase(currentCase);
+			printf("Case ID %d deleted successfully.\n", id);
+#ifndef UNIT_TESTING
+			printf("Please press any key to return to Case Tracking Menu...");
+			WAIT_FOR_KEY();
+#endif
+		}
+		else {
+			fwrite(&currentCase, sizeof(LegalCase), 1, tempFile);
+		}
+	}
+
+	fclose(file);
+	fclose(tempFile);
+
+	if (found) {
+		remove(FILE_NAME);
+		rename("temp.bin", FILE_NAME);
+		deleteFromHashTable(id);
+	}
+	else {
+		remove("temp.bin");
+		printf("Case ID %d not found.\n", id);
+#ifndef UNIT_TESTING
+		printf("\nPlease press any key to return to Case Tracking Menu...");
+		WAIT_FOR_KEY();
+#endif
+	}
+
+	return true;
+}
+
+/**
+ * @brief Undoes the deletion of the last deleted case.
+ *
+ * This function restores the most recently deleted case by writing it back to the case file.
+ *
+ * @return `true` if the undo operation is successful.
+ */
+bool undoDeleteCase() {
+
+	LegalCase lastDeletedCase = popDeletedCase();
+	FILE* file = fopen(FILE_NAME, "ab");
+
+	fwrite(&lastDeletedCase, sizeof(LegalCase), 1, file);
+	fclose(file);
+	printf("Undo successful for Case ID %d.\n", lastDeletedCase.caseID);
+
+	return true;
+}
+
+/**
+ * @brief Asks the user for confirmation to undo the last deletion.
+ *
+ * This function displays the details of the most recently deleted case
+ * and asks the user if they want to undo the deletion.
+ *
+ * @return `true` if the user chooses to undo the deletion, otherwise `false`.
+ */
+bool incorrectDeletionCase() {
+	clearScreen();
+
+	LegalCase lastDeletedCase = deletedCasesStack.cases[deletedCasesStack.top];
+	printf("Last deleted case details:\n");
+	printf("Case ID: %d\n", lastDeletedCase.caseID);
+	printf("Case Title: %s\n", lastDeletedCase.caseTitle);
+
+	char confirmation;
+	printf("Do you want to undo the last deleted case? (y/n): ");
+	scanf(" %c", &confirmation);
+
+	if (confirmation == 'y' || confirmation == 'Y') {
+		return undoDeleteCase();
+	}
+
+	else {
+		printf("Undo operation cancelled.\n");
+		return false;
+	}
+}
+
+/**
+ * @brief Creates a new node for the doubly linked list.
+ *
+ * This function allocates memory for a new CaseNode, initializes it with the given legal case data,
+ * and sets its next and previous pointers to NULL.
+ *
+ * @param data The legal case data to be stored in the new node.
+ * @return A pointer to the newly created node.
+ */
+CaseNode* createNode(LegalCase data) {
+	CaseNode* newNode = (CaseNode*)malloc(sizeof(CaseNode));
+	newNode->data = data;
+	newNode->next = NULL;
+	newNode->prev = NULL;
+	return newNode;
+}
+
+/**
+ * @brief Appends a new node to the end of the doubly linked list.
+ *
+ * This function creates a new node and adds it to the end of the list.
+ * If the list is empty, the new node becomes the head.
+ *
+ * @param head A pointer to the head pointer of the list.
+ * @param data The legal case data to be stored in the new node.
+ * @return `true` if the node is successfully appended.
+ */
+bool appendNode(CaseNode** head, LegalCase data) {
+	CaseNode* newNode = createNode(data);
+	if (*head == NULL) {
+		*head = newNode;
+	}
+	else {
+		CaseNode* temp = *head;
+		while (temp->next != NULL) { temp = temp->next; }
+
+		temp->next = newNode;
+		newNode->prev = temp;
+	}
+	return true;
+}
+
+/**
+ * @brief Checks if a case is in the deleted cases stack.
+ *
+ * This function searches the deleted cases stack to determine if a case with the given ID has been deleted.
+ *
+ * @param caseID The ID of the case to check.
+ * @return `true` if the case is found in the deleted stack, otherwise `false`.
+ */
+bool isDeleted(int caseID) {
+	for (int i = 0; i <= deletedCasesStack.top; i++) {
+		if (deletedCasesStack.cases[i].caseID == caseID) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * @brief Prints the details of a legal case.
+ *
+ * This function prints all the details of a given legal case, including the case ID, title, plaintiff,
+ * defendant, case type, beginning date, and scheduled hearing date.
+ *
+ * @param node A pointer to the CaseNode containing the legal case data to print.
+ * @return `true` if the case is successfully printed.
+ */
+bool printCase(CaseNode* node) {
+	printf("\nCase ID: %d\n", node->data.caseID);
+	printf("Case Title: %s\n", node->data.caseTitle);
+	printf("Plaintiff: %s\n", node->data.plaintiff);
+	printf("Defendant: %s\n", node->data.defendant);
+	printf("Case Type: %s\n", node->data.caseType);
+	printf("Beginning Date: %s\n", node->data.date);
+	printf("Scheduled Hearing Date: %s\n", node->data.scheduled);
+	printf("-----------------------------\n");
+	return true;
+}
+
+/**
+ * @brief Displays all current legal cases, allowing the user to navigate between them.
+ *
+ * This function reads all cases from a file, adds them to a doubly linked list, and displays each case.
+ * Users can navigate between the cases using the 'P' (previous) and 'N' (next) commands,
+ * or quit using the 'Q' command.
+ *
+ * @return `true` if the operation completes successfully.
+ */
+bool currentCases() {
+	clearScreen();
+	FILE* file = fopen(FILE_NAME, "rb");
+
+	LegalCase currentCase;
+	CaseNode* head = NULL;
+	CaseNode* currentNode = NULL;
+	int caseCount = 0;
+
+	printf("\n===== Current Cases =====\n");
+
+	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
+		if (!isDeleted(currentCase.caseID)) {
+			appendNode(&head, currentCase);
+			caseCount++;
+		}
+	}
+
+	currentNode = head;
+	char choice;
+
+	while (1) {
+		clearScreen();
+		printCase(currentNode);
+
+		printf("Options:\n");
+		if (currentNode->prev != NULL) {
+			printf("P - Previous case\n");
+		}
+		if (currentNode->next != NULL) {
+			printf("N - Next case\n");
+		}
+		printf("Q - Quit\n");
+		printf("Enter your choice: ");
+		scanf(" %c", &choice);
+
+		if (choice == 'P' || choice == 'p') {
+			if (currentNode->prev != NULL) {
+				currentNode = currentNode->prev;
+
+			}
+		}
+		else if (choice == 'N' || choice == 'n') {
+			if (currentNode->next != NULL) {
+				currentNode = currentNode->next;
+			}
+		}
+		else if (choice == 'Q' || choice == 'q') {
+			break;
+		}
+		else {
+			// Invalid choice - silently ignore in both test and normal modes
+		}
+	}
+
+	fclose(file);
+	return true;
+}
+
+/**
+ * @brief Compares two dates in "dd/mm/yyyy" format.
+ *
+ * This function compares two dates and returns an integer indicating their relative order.
+ * It compares years first, then months, and finally days.
+ *
+ * @param date1 The first date in "dd/mm/yyyy" format.
+ * @param date2 The second date in "dd/mm/yyyy" format.
+ * @return A positive value if date1 > date2, a negative value if date1 < date2, or 0 if they are equal.
+ */
+int compareDates(const char* date1, const char* date2) {
+	int day1, month1, year1, day2, month2, year2;
+	sscanf(date1, "%d/%d/%d", &day1, &month1, &year1);
+	sscanf(date2, "%d/%d/%d", &day2, &month2, &year2);
+
+	if (year1 != year2) return year1 - year2;
+	if (month1 != month2) return month1 - month2;	return day1 - day2;
+
+}
+
+/**
+ * @brief Heapifies a subtree rooted at index i.
+ *
+ * This function ensures the heap property is maintained in a subtree rooted at index i for heap sort.
+ *
+ * @param arr Array of legal cases.
+ * @param n Size of the heap.
+ * @param i The index of the subtree root.
+ * @return Always returns 1.
+ */
+int heapify(LegalCase arr[], int n, int i) {
+	int largest = i;
+	int left = 2 * i + 1;
+	int right = 2 * i + 2;
+
+	if (left < n && compareDates(arr[left].scheduled, arr[largest].scheduled) > 0)
+		largest = left;
+
+	if (right < n && compareDates(arr[right].scheduled, arr[largest].scheduled) > 0)
+		largest = right;
+
+	if (largest != i) {
+		LegalCase temp = arr[i];
+		arr[i] = arr[largest];
+		arr[largest] = temp;
+
+		heapify(arr, n, largest);
+	}
+	return 1;
 }
