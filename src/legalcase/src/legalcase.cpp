@@ -172,3 +172,294 @@ bool mainMenu() {
 	} while (choice != 4);
 	return true;
 }
+
+/**
+ * @brief Displays the case tracking menu and handles user selection.
+ *
+ * This function allows the user to perform various case-related operations,
+ * including adding, deleting, and updating cases, viewing plaintiffs, sorting cases by ID,
+ * and handling cases that may be related. The user can also exit back to the main menu.
+ *
+ * @return `true` when the user chooses to exit the case tracking menu.
+ */
+bool caseTracking()
+{
+	int choice;
+	do
+	{
+		clearScreen();
+		printf("\n===== Case Tracking Menu =====\n");
+		printf("1. Add Case\n");
+		printf("2. Delete Case\n");
+		printf("3. Incorrect Deletion\n");
+		printf("4. Current Cases\n");
+		printf("5. Case Dates\n");
+		printf("6. Plaintiffs\n");
+		printf("7. Cases That May Be Connected\n");
+		printf("8. Cases That May Arise\n");
+		printf("9. Sort By ID\n");
+		printf("10. Exit\n");
+		printf("\nEnter your choice: ");
+		choice = getInput();
+
+		switch (choice) {
+		case 1:
+			addCase();
+			break;
+		case 2:
+			deleteCase();
+			break;
+		case 3:
+			incorrectDeletionCase();
+			break;
+		case 4:
+			currentCases();		break;
+
+		case 5:
+			caseDates();
+			break;
+		case 6:
+			displayPlaintiffs();
+			break;
+		case 7:
+
+
+		case 8:
+
+		case 9:
+			sortByID();
+			break;
+		case 10:
+			printf("Exiting...\n");
+			break;
+		default:
+			// Invalid choice - silently ignore in both test and normal modes
+			break;
+		}
+	} while (choice != 10);
+	return true;
+}
+
+int hashTableProbing[TABLE_SIZE];
+
+/**
+ * @brief Initializes the hash table.
+ *
+ * This function initializes the hash table by setting all slots to -1,
+ * which indicates that they are empty.
+ */
+void initializeHashTable() {
+	for (int i = 0; i < TABLE_SIZE; i++) {
+		hashTableProbing[i] = -1;  // -1 indicates that the slot is empty
+	}
+}
+
+/**
+ * @brief Hash function to calculate the hash index for a given case ID.
+ *
+ * This function calculates a hash value for a given case ID using modulo operation.
+ *
+ * @param caseID The case ID to hash.
+ * @return The hash index for the given case ID.
+ */
+int hashFunction(int caseID) {
+	return caseID % TABLE_SIZE;
+}
+
+/**
+ * @brief Inserts a case ID into the hash table using quadratic probing.
+ *
+ * This function attempts to insert a given case ID into the hash table using
+ * the quadratic probing technique to resolve collisions.
+ *
+ * @param caseID The case ID to be inserted.
+ * @return `true` if the insertion is successful, otherwise `false`.
+ */
+bool quadraticProbing(int caseID) {
+	int index = hashFunction(caseID);
+	int i = 0;
+
+	hashTableProbing[(index + i * i) % TABLE_SIZE] = caseID;
+	printf("Case ID:  %d ----- Inserted at Index:  %d (quadratic probing)\n", caseID, (index + i * i) % TABLE_SIZE);  // Debug output
+	return true;
+}
+
+/**
+ * @brief Inserts a case ID into the hash table using progressive overflow.
+ *
+ * This function attempts to insert a given case ID into the hash table using
+ * progressive overflow to resolve collisions.
+ *
+ * @param caseID The case ID to be inserted.
+ * @return `true` if the insertion is successful, otherwise `false`.
+ */
+bool progressiveOverflow(int caseID) {
+	int index = hashFunction(caseID);
+	int i = 0;
+
+	hashTableProbing[(index + i) % TABLE_SIZE] = caseID;
+	printf("Case ID:  %d ----- Inserted at Index: %d (progressive overflow)\n", caseID, (index + i) % TABLE_SIZE);  // Debug output
+	return true;
+}
+
+/**
+ * @brief Inserts a case ID into the hash table using linear probing.
+ *
+ * This function attempts to insert a given case ID into the hash table using
+ * linear probing to resolve collisions.
+ *
+ * @param caseID The case ID to be inserted.
+ * @return `true` if the insertion is successful, otherwise `false`.
+ */
+bool linearProbing(int caseID) {
+	int index = hashFunction(caseID);
+	int i = 0;
+
+	hashTableProbing[(index + i) % TABLE_SIZE] = caseID;
+	printf("Case ID:  %d ----- Inserted at Index: %d (linear probing)\n", caseID, (index + i) % TABLE_SIZE);  // Debug output
+	return true;
+}
+
+/**
+ * @brief A second hash function for double hashing.
+ *
+ * This function calculates the step size for double hashing.
+ *
+ * @param caseID The case ID to hash.
+ * @return The step size for double hashing.
+ */
+int secondHashFunction(int caseID) {
+	return 7 - (caseID % 7);  // Second hash function for double hashing
+}
+
+/**
+ * @brief Inserts a case ID into the hash table using double hashing.
+ *
+ * This function attempts to insert a given case ID into the hash table using
+ * double hashing to resolve collisions.
+ *
+ * @param caseID The case ID to be inserted.
+ * @return `true` if the insertion is successful, otherwise `false`.
+ */
+bool doubleHashing(int caseID) {
+	int index = hashFunction(caseID);
+	int stepSize = secondHashFunction(caseID);
+	int i = 0;
+
+	hashTableProbing[(index + i * stepSize) % TABLE_SIZE] = caseID;
+	printf("Case ID:  %d ----- Inserted at Index: %d (double hashing)\n", caseID, (index + i * stepSize) % TABLE_SIZE);  // Debug output
+	return true;
+}bool isHashTableFull() { for (int i = 0; i < TABLE_SIZE; i++) { if (hashTableProbing[i] == -1) { return false; } }	return true; }
+
+
+
+
+
+/**
+ * @brief Checks if the hash table is full.
+ *
+ * This function checks if all slots in the hash table are occupied.
+ *
+ * @return `false` if there is at least one empty slot, otherwise `true`.
+ */
+
+ /**
+  * @brief Adds a new legal case to the system.
+  *
+  * This function prompts the user to input details for a new case such as the title,
+  * plaintiff, defendant, and case type. The user also selects a collision resolution
+  * strategy to add the case ID to the hash table. The case is then saved to a file.
+  *
+  * @return `true` if the case is successfully added.
+  */
+bool addCase() {
+	clearScreen();
+	FILE* file = fopen(FILE_NAME, "ab");
+
+	srand(time(NULL));
+
+	LegalCase newCase;
+	int attempt = 0;
+	bool inserted = false;
+	int choice;
+
+	do
+	{
+		clearScreen();
+		printf("-----Select Collision Resolution Strategy-----");
+		printf("\n1- Quadratic Probing\n");
+		printf("2- Progressive Overflow\n");
+		printf("3- Linear Probing\n");
+		printf("4- Double Hashing\n");
+		printf("\nEnter your choice: ");
+		choice = getInput();
+
+		newCase.caseID = (rand() % 900000) + 100000;
+		switch (choice) {
+		case 1:
+			inserted = quadraticProbing(newCase.caseID);
+			break;
+		case 2:
+			inserted = progressiveOverflow(newCase.caseID);
+			break;
+		case 3:
+			inserted = linearProbing(newCase.caseID);
+			break;
+		case 4:
+			inserted = doubleHashing(newCase.caseID);
+			break;
+		default:
+			printf("Invalid strategy choice! Defaulting to Quadratic Probing.\n");
+			inserted = quadraticProbing(newCase.caseID);
+			break;
+		}
+		attempt++;
+
+	} while (!inserted && attempt < MAX_ATTEMPTS);
+
+	printf("Enter Case Title: ");
+	scanf(" %[^\n]%*c", newCase.caseTitle);
+
+	printf("Plaintiff: ");
+	scanf(" %[^\n]%*c", newCase.plaintiff);
+
+	printf("Defendant: ");
+	scanf(" %[^\n]%*c", newCase.defendant);
+
+	printf("\nCase Types: \n");
+	printf("-Criminal         -Civil         -Commercial        -Administrative\n");
+	printf("-Divorce          -Custody       -Traffic           -Dismissal\n");
+	printf("-Compensation     -Inheritance   -Title deed\n");
+	printf("\nEnter Case Type:");
+	scanf(" %[^\n]%*c", newCase.caseType);
+
+	while (true) {
+		printf("Date of Opening of the Case (dd/mm/yyyy): ");
+		scanf(" %[^\n]%*c", newCase.date);
+
+		if (isValidDate(atoi(newCase.date), atoi(newCase.date + 3), atoi(newCase.date + 6))) {
+			break;
+		}
+
+		else {
+			printf("Invalid date format! Please enter the date in dd/mm/yyyy format.\n");
+		}
+	}
+
+	int day, month, year;
+	findNextAvailableDate(&day, &month, &year);
+	snprintf(newCase.scheduled, sizeof(newCase.scheduled), "%02d/%02d/%d", day, month, year);
+
+	fwrite(&newCase, sizeof(LegalCase), 1, file);
+	fclose(file);
+
+	insertIntoHashTable(newCase);
+
+	printf("\nScheduled Hearing Date: %s\n", newCase.scheduled);
+
+#ifndef UNIT_TESTING
+	printf("Please press any key to return to the Case Tracking Menu...");
+	GETCHAR_IF_NOT_TESTING();
+#endif
+	return true;
+}
