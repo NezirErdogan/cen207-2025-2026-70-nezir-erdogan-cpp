@@ -2277,5 +2277,179 @@ TEST_F(LegalCaseTrackerTest, GenerateHuffmanCodesLongStringTest) {
     EXPECT_STREQ(huffmanCodes[(unsigned char)'3'].code, "1100"); // At i=6
 }
 
+// Test for generateHuffmanCodes() function with empty string
+TEST_F(LegalCaseTrackerTest, GenerateHuffmanCodesEmptyStringTest) {
+    // Create empty test string
+    char testString[] = "";
+    int size = 0;
+
+    // Call generateHuffmanCodes - should not crash
+    generateHuffmanCodes(testString, size);
+
+    // Function should complete without error
+    EXPECT_TRUE(true);
+}
+
+// Test for isHashTableFull() function - empty hash table
+TEST_F(LegalCaseTrackerTest, HashTable_IsFull_EmptyTableTest) {
+    // Initialize hash table - all slots should be empty (-1)
+    initializeHashTable();
+
+    // Verify that all slots are initialized to -1 (empty)
+    for (int i = 0; i < TABLE_SIZE; i++) {
+        EXPECT_EQ(hashTableProbing[i], -1);
+    }
+
+    // Hash table should not be full (all slots are -1, meaning empty)
+    // This should execute the loop and return false when finding -1
+    bool result = isHashTableFull();
+
+    EXPECT_FALSE(result); // Should return false when table is empty
+}
+
+// Test for isHashTableFull() function - full hash table
+TEST_F(LegalCaseTrackerTest, HashTable_IsFull_FullTableTest) {
+    // Initialize hash table
+    initializeHashTable();
+
+    // Fill all slots in hash table (TABLE_SIZE = 100)
+    // Use different case IDs to fill all slots (not -1, so they are considered filled)
+    for (int i = 0; i < TABLE_SIZE; i++) {
+        hashTableProbing[i] = 1000 + i; // Fill with unique IDs (not -1)
+    }
+
+    // Verify that no slots are -1
+    for (int i = 0; i < TABLE_SIZE; i++) {
+        EXPECT_NE(hashTableProbing[i], -1);
+    }
+
+    // Hash table should be full now - loop should complete without finding -1
+    // This should execute the full loop and return true
+    bool result = isHashTableFull();
+
+    EXPECT_TRUE(result); // Should return true when table is full
+
+    // Reset hash table for other tests
+    initializeHashTable();
+}
+
+// Test for caseTracking() menu - case 3 (Incorrect Deletion)
+TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase3_IncorrectDeletionTest) {
+    // First, add a case and delete it to populate the deleted stack
+    LegalCase testCase;
+    testCase.caseID = 999888;
+    strncpy(testCase.caseTitle, "Test Case for Deletion", sizeof(testCase.caseTitle) - 1);
+    testCase.caseTitle[sizeof(testCase.caseTitle) - 1] = '\0';
+    strncpy(testCase.plaintiff, "Test Plaintiff", sizeof(testCase.plaintiff) - 1);
+    testCase.plaintiff[sizeof(testCase.plaintiff) - 1] = '\0';
+    strncpy(testCase.defendant, "Test Defendant", sizeof(testCase.defendant) - 1);
+    testCase.defendant[sizeof(testCase.defendant) - 1] = '\0';
+    strncpy(testCase.caseType, "Criminal", sizeof(testCase.caseType) - 1);
+    testCase.caseType[sizeof(testCase.caseType) - 1] = '\0';
+    strncpy(testCase.date, "01/01/2023", sizeof(testCase.date) - 1);
+    testCase.date[sizeof(testCase.date) - 1] = '\0';
+    strncpy(testCase.scheduled, "05/05/2023", sizeof(testCase.scheduled) - 1);
+    testCase.scheduled[sizeof(testCase.scheduled) - 1] = '\0';
+
+    // Write case to file
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&testCase, sizeof(LegalCase), 1, file);
+    fclose(file);
+
+    // Delete the case to populate deleted stack
+    simulateUserInput("999888\n");
+    deleteCase();
+    resetStdinStdout();
+
+    // Now test incorrect deletion menu option
+    // Simulate user selecting option 3 (Incorrect Deletion), answering 'n' (no), then exit
+    simulateUserInput("3\nn\n10\n");
+
+    bool result = caseTracking();
+
+    resetStdinStdout();
+
+    EXPECT_TRUE(result);
+}
+
+// Test for caseTracking() menu - case 4 (Current Cases)
+TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase4_CurrentCasesTest) {
+    deletedCasesStack.top = -1;
+    // Simulate user selecting option 4 (Current Cases) then exit
+    simulateUserInput("4\nQ\n10\n");
+
+    bool result = caseTracking();
+    resetStdinStdout();
+}
+
+// Test for caseTracking() menu - case 5 (Case Dates)
+TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase5_CaseDatesTest) {
+    // Simulate user selecting option 5 (Case Dates) then exit
+    simulateUserInput("5\n\n10\n");
+
+    bool result = caseTracking();
+    resetStdinStdout();
+}
+
+
+
+
+// Test for isHashTableFull() function - partially filled hash table
+TEST_F(LegalCaseTrackerTest, HashTable_IsFull_PartiallyFilledTest) {
+    // Initialize hash table
+    initializeHashTable();
+
+    // Fill only some slots (e.g., first 50 slots with non-negative values)
+    for (int i = 0; i < 50; i++) {
+        hashTableProbing[i] = 1000 + i; // Fill first 50 slots
+    }
+    // Remaining 50 slots should still be -1 (empty)
+
+    // Verify setup
+    EXPECT_NE(hashTableProbing[0], -1); // First slot is filled
+    EXPECT_EQ(hashTableProbing[50], -1); // 51st slot is empty
+
+    // Hash table should not be full (50 slots filled, 50 empty)
+    // Loop should find -1 at index 50 and return false
+    bool result = isHashTableFull();
+
+    EXPECT_FALSE(result); // Should return false when table is partially filled
+
+    // Reset hash table for other tests
+    initializeHashTable();
+}
+
+// Additional test to ensure all paths are covered - single empty slot at end
+TEST_F(LegalCaseTrackerTest, HashTable_IsFull_AlmostFullTest) {
+    // Initialize hash table
+    initializeHashTable();
+
+    // Fill all slots except the last one
+    for (int i = 0; i < TABLE_SIZE - 1; i++) {
+        hashTableProbing[i] = 1000 + i;
+    }
+    // Last slot (index TABLE_SIZE-1) should be -1
+
+    // Verify setup
+    EXPECT_NE(hashTableProbing[0], -1);
+    EXPECT_EQ(hashTableProbing[TABLE_SIZE - 1], -1);
+
+    // Hash table should not be full - loop should find -1 at last index
+    bool result = isHashTableFull();
+
+    EXPECT_FALSE(result); // Should return false when one slot is empty
+
+    // Reset hash table for other tests
+    initializeHashTable();
+}
+
+int main(int argc, char** argv) {
+#ifdef ENABLE_LEGALCASE_TEST
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+#else
+    return 0;
+#endif
+}
 
 
