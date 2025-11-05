@@ -793,3 +793,409 @@ int heapify(LegalCase arr[], int n, int i) {
 	}
 	return 1;
 }
+/**
+ * @brief Sorts an array of legal cases by scheduled hearing date using heap sort.
+ *
+ * This function sorts the array of legal cases in ascending order of their scheduled hearing dates.
+ *
+ * @param arr Array of legal cases.
+ * @param n Size of the array.
+ */
+void heapSort(LegalCase arr[], int n) {
+	for (int i = n / 2 - 1; i >= 0; i--)
+		heapify(arr, n, i);
+
+	for (int i = n - 1; i > 0; i--) {
+		LegalCase temp = arr[0];
+		arr[0] = arr[i];
+		arr[i] = temp;
+
+		heapify(arr, i, 0);
+	}
+}
+
+/**
+ * @brief Displays the scheduled hearing dates of all legal cases, sorted in order.
+ *
+ * This function reads all legal cases from a file, sorts them by their scheduled hearing dates using heap sort,
+ * and then displays each case in the sorted order.
+ *
+ * @return `true` if the operation completes successfully.
+ */
+bool caseDates() {
+	clearScreen();
+	FILE* file = fopen(FILE_NAME, "rb");
+
+	LegalCase cases[MAX_CASES];
+	int count = 0;
+
+	// Read cases from file
+	while (fread(&cases[count], sizeof(LegalCase), 1, file) && count < MAX_CASES) {
+		count++;
+	}
+	fclose(file);
+
+	// Sort cases by scheduled hearing date using Heap Sort
+	heapSort(cases, count);
+
+	// Display sorted cases
+	printf("\n===== Sorted Case Dates =====\n");
+	for (int i = 0; i < count; i++) {
+		printf("\nCase ID: %d\n", cases[i].caseID);
+		printf("Scheduled Hearing Date: %s\n", cases[i].scheduled);
+		printf("-----------------------------\n");
+	}
+
+	printf("Please any key to return Case Tracking Menu...");
+#ifndef UNIT_TESTING
+	WAIT_FOR_KEY();
+#endif
+	return true;
+}
+
+/**
+ * @brief Creates a new B+ Tree node.
+ *
+ * This function creates and initializes a new B+ Tree node.
+ *
+ * @param isLeaf Boolean value indicating if the node is a leaf node.
+ * @return A pointer to the newly created node.
+ */
+BPlusTreeNode* createNodeBP(bool isLeaf) {
+	BPlusTreeNode* node = (BPlusTreeNode*)malloc(sizeof(BPlusTreeNode));
+	node->isLeaf = isLeaf;
+	node->numKeys = 0;
+	node->next = NULL;
+	for (int i = 0; i <= MAX; i++) {
+		node->children[i] = NULL;
+	}
+	return node;
+}
+
+/**
+ * @brief Inserts a key and case into a B+ Tree node.
+ *
+ * This function inserts a key and a reference to a legal case into a B+ Tree node,
+ * maintaining the sorted order of keys.
+ *
+ * @param node The node to insert the key and case into.
+ * @param key The key to be inserted.
+ * @param newCase Pointer to the legal case associated with the key.
+ */
+void insertInNode(BPlusTreeNode* node, int key, LegalCase* newCase) {
+	int i = node->numKeys - 1;
+	while (i >= 0 && node->keys[i] > key) { node->keys[i + 1] = node->keys[i];		node->cases[i + 1] = node->cases[i];		i--; }
+	node->keys[i + 1] = key;
+	node->cases[i + 1] = newCase;
+	node->numKeys++;
+}
+
+/**
+ * @brief Inserts a key and case into a B+ Tree.
+ *
+ * This function inserts a key and a reference to a legal case into the B+ Tree.
+ * Currently, it only supports inserting into leaf nodes.
+ *
+ * @param tree The B+ Tree to insert the key and case into.
+ * @param key The key to be inserted.
+ * @param newCase Pointer to the legal case associated with the key.
+ */
+void insert(BPlusTree* tree, int key, LegalCase* newCase) {
+	if (tree->root == NULL) {
+		tree->root = createNodeBP(true);
+		insertInNode(tree->root, key, newCase);
+	}
+	else {
+		BPlusTreeNode* current = tree->root;
+		while (!current->isLeaf) { int i;for (i = 0; i < current->numKeys; i++) { if (key < current->keys[i]) { break; } }current = current->children[i]; }
+
+		insertInNode(current, key, newCase);
+	}
+}
+
+/**
+ * @brief Prints all legal cases stored in a B+ Tree in sorted order by case ID.
+ *
+ * This function traverses the leaf nodes of a B+ Tree to print all stored cases in sorted order.
+ *
+ * @param node The root node of the B+ Tree.
+ * @return `true` if the operation completes successfully.
+ */
+bool printSortedCases(BPlusTreeNode* node) {
+	if (node == NULL) return true;
+
+	BPlusTreeNode* current = node;
+	while (current != NULL) {
+		for (int i = 0; i < current->numKeys; i++) {
+			printf("\nCase ID: %d\n", current->cases[i]->caseID);
+			printf("Case Title: %s\n", current->cases[i]->caseTitle);
+			printf("Plaintiff: %s\n", current->cases[i]->plaintiff);
+			printf("Defendant: %s\n", current->cases[i]->defendant);
+			printf("Case Type: %s\n", current->cases[i]->caseType);
+			printf("Beginning Date: %s\n", current->cases[i]->date);
+			printf("Scheduled Hearing Date: %s\n", current->cases[i]->scheduled);
+			printf("-----------------------------\n");
+		}
+		current = current->next;
+	}
+	return true;
+}
+
+/**
+ * @brief Displays all legal cases sorted by case ID.
+ *
+ * This function reads all legal cases from a file, inserts them into a B+ Tree,
+ * and displays them in sorted order using the B+ Tree structure.
+ *
+ * @return `true` if the operation completes successfully.
+ */
+bool sortByID() {
+	clearScreen();
+	FILE* file = fopen(FILE_NAME, "rb");
+
+	LegalCase currentCase;
+	BPlusTree tree = { NULL };  // B+ Tree
+	int caseCount = 0;
+
+	printf("\n===== Sort By ID =====\n");
+
+	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
+		LegalCase* newCase = (LegalCase*)malloc(sizeof(LegalCase));
+		*newCase = currentCase;
+		insert(&tree, currentCase.caseID, newCase);
+		caseCount++;
+	}
+	printSortedCases(tree.root);
+
+	fclose(file);
+#ifndef UNIT_TESTING
+	printf("Please any key to return Case Tracking Menu...");
+	WAIT_FOR_KEY();
+#endif
+	return true;
+}
+
+//BFS ---------------------------------------------------------------
+
+const char* caseNames[] = {
+	"Criminal", "Civil", "Commercial", "Administrative",
+	"Divorce", "Custody", "Traffic", "Dismissal",
+	"Compensation", "Inheritance", "Title deed"
+};
+
+struct Node {
+	CaseType caseType;
+	struct Node* next;
+};
+
+struct Graph {
+	int numVertices;
+	struct Node** adjLists;
+	int* visited;
+};
+
+/**
+ * @brief Creates a new node for the graph's adjacency list.
+ *
+ * This function allocates memory for a new node in the graph's adjacency list,
+ * initializes it with the given case type, and sets the next pointer to NULL.
+ * The node is used to represent a legal case type and the relationships between different cases.
+ *
+ * @param caseType The case type that this node will represent.
+ * @return A pointer to the newly created node.
+ */
+struct Node* createNode(CaseType caseType) {
+	struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+	newNode->caseType = caseType;
+	newNode->next = NULL;
+	return newNode;
+}
+
+/**
+ * @brief Creates a graph to represent relationships between case types.
+ *
+ * This function creates a new graph structure with a specified number of vertices (case types).
+ * It initializes the adjacency list for each vertex and marks all vertices as unvisited.
+ * The graph is represented by an adjacency list, where each vertex points to a linked list
+ * of connected nodes.
+ *
+ * @param vertices The number of vertices (case types) in the graph.
+ * @return A pointer to the newly created graph.
+ */
+struct Graph* createGraph(int vertices) {
+	struct Graph* graph = (struct Graph*)malloc(sizeof(struct Graph));
+	graph->numVertices = vertices;
+	graph->adjLists = (struct Node**)malloc(vertices * sizeof(struct Node*));
+	graph->visited = (int*)malloc(vertices * sizeof(int));
+
+	for (int i = 0; i < vertices; i++) {
+		graph->adjLists[i] = NULL;
+		graph->visited[i] = 0;
+	}
+	return graph;
+}
+
+/**
+ * @brief Adds an edge between two vertices in the graph.
+ *
+ * This function adds an undirected edge between two given vertices (case types) in the graph.
+ * It creates a new node for each vertex and links it to the adjacency list of the other vertex.
+ * This is done to represent a bidirectional relationship between two different case types.
+ *
+ * @param graph The graph to which the edge will be added.
+ * @param src The source vertex representing the case type.
+ * @param dest The destination vertex representing the related case type.
+ */
+void addEdge(struct Graph* graph, CaseType src, CaseType dest) {
+	struct Node* newNode = createNode(dest);
+	newNode->next = graph->adjLists[src];
+	graph->adjLists[src] = newNode;
+
+	newNode = createNode(src);
+	newNode->next = graph->adjLists[dest];
+	graph->adjLists[dest] = newNode;
+}
+
+struct Queue {
+	int items[NUM_CASE_TYPES];
+	int front;
+	int rear;
+};
+
+struct Queue* createQueue();
+void enqueue(struct Queue* q, int);
+int dequeue(struct Queue* q);
+int isEmpty(struct Queue* q);
+
+/**
+ * @brief Implements Breadth-First Search (BFS) to explore related legal cases.
+ *
+ * This function performs a Breadth-First Search starting from the given case type.
+ * It uses a queue to traverse the graph, visiting all case types that are directly or indirectly
+ * related to the selected case type. The function also prints the related case types as they are visited.
+ *
+ * @param graph The graph representing relationships between case types.
+ * @param startCaseType The starting case type for the BFS traversal.
+ */
+void BFS(struct Graph* graph, CaseType startCaseType) {
+	struct Queue* q = createQueue();
+
+	graph->visited[startCaseType] = 1;
+	enqueue(q, startCaseType);
+
+	printf("Selected Case %s:\n", caseNames[startCaseType]);
+	printf("\nCases That May Be Related\n");
+	printf("-----------------------------\n");
+
+	while (!isEmpty(q)) {
+		int currentCase = dequeue(q);
+		struct Node* temp = graph->adjLists[currentCase];
+
+		while (temp) {
+			int adjCase = temp->caseType;
+
+			if (graph->visited[adjCase] == 0) {
+				printf("** %s\n", caseNames[adjCase]);
+				graph->visited[adjCase] = 1;
+				enqueue(q, adjCase);
+			}
+			temp = temp->next;
+		}
+	}
+#ifndef UNIT_TESTING
+	printf("\n\nPlease press any key to return to the Case Tracking Menu...");
+	WAIT_FOR_KEY();
+#endif
+
+	for (int i = 0; i < graph->numVertices; i++) {
+		graph->visited[i] = 0;
+	}
+}
+
+/**
+ * @brief Implements Depth-First Search (DFS) to explore related legal cases.
+ *
+ * This function performs a Depth-First Search starting from the given case type.
+ * It uses recursion to traverse the graph, visiting all case types that are directly or indirectly
+ * related to the selected case type. The function performs complete traversal of connected components.
+ *
+ * @param graph The graph representing relationships between case types.
+ * @param startCaseType The starting case type for the DFS traversal.
+ */
+void DFS(struct Graph* graph, CaseType startCaseType) {
+	graph->visited[startCaseType] = 1;
+	printf("** %s\n", caseNames[startCaseType]);
+
+	struct Node* temp = graph->adjLists[startCaseType];
+	while (temp) {
+		CaseType adjCase = temp->caseType;
+		if (graph->visited[adjCase] == 0) {
+			DFS(graph, adjCase);
+		}
+		temp = temp->next;
+	}
+}
+
+/**
+ * @brief Creates a queue to be used for BFS traversal.
+ *
+ * This function initializes a queue structure that is used to perform Breadth-First Search (BFS)
+ * on the graph. The queue is implemented as an array, and front and rear indices are used to track
+ * the elements in the queue.
+ *
+ * @return A pointer to the newly created queue.
+ */
+struct Queue* createQueue() {
+	struct Queue* q = (struct Queue*)malloc(sizeof(struct Queue));
+	q->front = -1;
+	q->rear = -1;
+	return q;
+}
+
+/**
+ * @brief Checks if the queue is empty.
+ *
+ * This function checks whether the queue is empty by determining if the rear index is -1.
+ * It is used to verify whether there are any more elements left in the queue during BFS traversal.
+ *
+ * @param q The queue to be checked.
+ * @return `1` if the queue is empty, otherwise `0`.
+ */
+int isEmpty(struct Queue* q) {
+	return q->rear == -1;
+}
+
+/**
+ * @brief Adds an element to the queue.
+ *
+ * This function adds a value to the end of the queue. If the queue is initially empty,
+ * it also sets the front index to 0. The value is stored at the rear index, and the rear is incremented.
+ *
+ * @param q The queue to which the value will be added.
+ * @param value The value to be added to the queue.
+ */
+void enqueue(struct Queue* q, int value) {
+	if (q->front == -1)
+		q->front = 0;
+	q->rear++;
+	q->items[q->rear] = value;
+}
+
+/**
+ * @brief Removes and returns the front element from the queue.
+ *
+ * This function removes the front element from the queue and returns its value.
+ * If the front exceeds the rear index, it resets the front and rear to indicate the queue is empty.
+ *
+ * @param q The queue from which the value will be removed.
+ * @return The value removed from the front of the queue.
+ */
+int dequeue(struct Queue* q) {
+	int item;
+	item = q->items[q->front];
+	q->front++;
+	if (q->front > q->rear) {
+		q->front = q->rear = -1;
+	}
+	return item;
+}

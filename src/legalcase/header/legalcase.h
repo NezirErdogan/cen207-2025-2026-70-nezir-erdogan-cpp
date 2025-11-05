@@ -128,3 +128,72 @@ typedef enum {
     Compensation, Inheritance, TitleDeed,
     NUM_CASE_TYPES
 } CaseType;
+
+
+void clearScreen();
+
+int getInput();
+
+bool isValidDate(int day, int month, int year);
+
+void initializeSparseMatrix();
+
+void findNextAvailableDate(int* day, int* month, int* year);
+
+bool mainMenu();
+
+bool caseTracking();
+
+void initializeHashTable();
+
+int hashFunction(int caseID);
+
+bool quadraticProbing(int caseID);
+
+bool progressiveOverflow(int caseID);
+
+bool linearProbing(int caseID);
+
+int secondHashFunction(int caseID);
+
+bool doubleHashing(int caseID);
+
+bool isHashTableFull();
+
+void printHashTable();
+
+bool addCase();
+
+void pushDeletedCase(LegalCase deletedCase);
+
+bool deleteCase();
+
+bool undoDeleteCase();
+
+LegalCase popDeletedCase();
+
+bool incorrectDeletionCase();
+
+bool appendNode(CaseNode** head, LegalCase data);
+
+bool isDeleted(int caseID);
+
+bool printCase(CaseNode* node);
+
+bool currentCases();
+
+int compareDates(const char* date1, const char* date2);
+
+int heapify(LegalCase arr[], int n, int i);
+
+void heapSort(LegalCase arr[], int n);
+
+bool caseDates();
+
+void insertInNode(BPlusTreeNode* node, int key, LegalCase* newCase);
+
+void insert(BPlusTree* tree, int key, LegalCase* newCase);
+
+bool printSortedCases(BPlusTreeNode* node);
+
+bool sortByID();
