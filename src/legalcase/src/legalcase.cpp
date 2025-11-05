@@ -1859,3 +1859,238 @@ struct MinHeap* createMinHeap(unsigned capacity) {
 	minHeap->array = (struct MinHeapNode**)malloc(minHeap->capacity * sizeof(struct MinHeapNode*));
 	return minHeap;
 }
+
+/**
+ * @brief Swaps two MinHeapNodes.
+ *
+ * This function swaps the positions of two MinHeapNode pointers in a MinHeap.
+ * It is used during heap operations to maintain the heap property.
+ *
+ * @param a A pointer to the first MinHeapNode.
+ * @param b A pointer to the second MinHeapNode.
+ */
+void swapMinHeapNode(struct MinHeapNode** a, struct MinHeapNode** b) {
+	struct MinHeapNode* t = *a;
+	*a = *b;
+	*b = t;
+}
+
+/**
+ * @brief Maintains the MinHeap property by heapifying at a given index.
+ *
+ * This function ensures that the MinHeap property is maintained starting from a specified index.
+ * It compares the node with its children and performs swaps if necessary.
+ * The function is called recursively to ensure the entire heap satisfies the property.
+ *
+ * @param minHeap A pointer to the MinHeap to be heapified.
+ * @param idx The index at which heapification starts.
+ */
+void minHeapify(struct MinHeap* minHeap, int idx) {
+	int smallest = idx;
+	int left = 2 * idx + 1;
+	int right = 2 * idx + 2;
+
+	if (left < minHeap->size && minHeap->array[left]->freq < minHeap->array[smallest]->freq)
+		smallest = left;
+
+	if (right < minHeap->size && minHeap->array[right]->freq < minHeap->array[smallest]->freq)
+		smallest = right;
+
+	if (smallest != idx) {
+		swapMinHeapNode(&minHeap->array[smallest], &minHeap->array[idx]);
+		minHeapify(minHeap, smallest);
+	}
+}
+
+/**
+ * @brief Checks if the MinHeap contains only one element.
+ *
+ * This function returns `true` if the size of the MinHeap is one, indicating that there is only one node left.
+ * This is useful in the Huffman Tree construction process.
+ *
+ * @param minHeap A pointer to the MinHeap.
+ * @return `1` if the size of the MinHeap is one, otherwise `0`.
+ */
+int isSizeOne(struct MinHeap* minHeap) {
+	return (minHeap->size == 1);
+}
+
+/**
+ * @brief Extracts the minimum frequency node from the MinHeap.
+ *
+ * This function extracts and returns the node with the smallest frequency from the MinHeap.
+ * After extracting the node, it heapifies the MinHeap to maintain the heap property.
+ *
+ * @param minHeap A pointer to the MinHeap.
+ * @return A pointer to the extracted MinHeapNode.
+ */
+struct MinHeapNode* extractMin(struct MinHeap* minHeap) {
+	struct MinHeapNode* temp = minHeap->array[0];
+	minHeap->array[0] = minHeap->array[minHeap->size - 1];
+	--minHeap->size;
+	minHeapify(minHeap, 0);
+	return temp;
+}
+
+/**
+ * @brief Inserts a new node into the MinHeap.
+ *
+ * This function inserts a new MinHeapNode into the MinHeap, ensuring that the MinHeap property is maintained.
+ * The new node is placed in the appropriate position based on its frequency.
+ *
+ * @param minHeap A pointer to the MinHeap.
+ * @param minHeapNode A pointer to the MinHeapNode to be inserted.
+ */
+void insertMinHeap(struct MinHeap* minHeap, struct MinHeapNode* minHeapNode) {
+	++minHeap->size;
+	int i = minHeap->size - 1;
+
+	while (i && minHeapNode->freq < minHeap->array[(i - 1) / 2]->freq) {
+		minHeap->array[i] = minHeap->array[(i - 1) / 2];
+		i = (i - 1) / 2;
+	}
+	minHeap->array[i] = minHeapNode;
+}
+
+/**
+ * @brief Prints the Huffman codes for each character in the Huffman Tree.
+ *
+ * This function traverses the Huffman Tree and prints the Huffman code for each character.
+ * The codes are represented as binary values, and the function uses recursion to traverse the tree.
+ *
+ * @param root A pointer to the root of the Huffman Tree.
+ * @param arr An array to store the Huffman code during traversal.
+ * @param top The current depth in the tree, used to track the position in the code array.
+ */
+void printCodes(struct MinHeapNode* root, int arr[], int top) {
+	if (root->left) {
+		arr[top] = 0;
+		printCodes(root->left, arr, top + 1);
+	}
+
+	if (root->right) {
+		arr[top] = 1;
+		printCodes(root->right, arr, top + 1);
+	}
+
+	if (!(root->left) && !(root->right)) {
+		printf("%c: ", root->data);
+		for (int i = 0; i < top; ++i)
+			printf("%d", arr[i]);
+		printf("\n");
+	}
+}
+
+/**
+ * @brief Builds a MinHeap from given character data and frequencies.
+ *
+ * This function creates a MinHeap and initializes it with nodes containing the given characters and their frequencies.
+ * It then heapifies the MinHeap to ensure that it satisfies the heap property.
+ *
+ * @param data An array of characters.
+ * @param freq An array of frequencies corresponding to each character.
+ * @param size The number of characters.
+ * @return A pointer to the newly created MinHeap.
+ */
+struct MinHeap* buildMinHeap(char data[], int freq[], int size) {
+	struct MinHeap* minHeap = createMinHeap(size);
+	for (int i = 0; i < size; ++i)
+		minHeap->array[i] = newNode(data[i], freq[i]);
+	minHeap->size = size;
+	for (int i = (minHeap->size - 1) / 2; i >= 0; --i)
+		minHeapify(minHeap, i);
+	return minHeap;
+}
+
+/**
+ * @brief Builds a Huffman Tree from given character data and frequencies.
+ *
+ * This function constructs a Huffman Tree by repeatedly extracting the two nodes with the smallest frequency
+ * from the MinHeap and combining them into a new node until only one node remains. The final node represents
+ * the root of the Huffman Tree.
+ *
+ * @param data An array of characters.
+ * @param freq An array of frequencies corresponding to each character.
+ * @param size The number of characters.
+ * @return A pointer to the root of the newly created Huffman Tree.
+ */
+struct MinHeapNode* buildHuffmanTree(char data[], int freq[], int size) {
+	struct MinHeapNode* left, * right, * top;
+	struct MinHeap* minHeap = buildMinHeap(data, freq, size);
+
+	while (!isSizeOne(minHeap)) {
+		left = extractMin(minHeap);
+		right = extractMin(minHeap);
+
+		top = newNode('$', left->freq + right->freq);
+		top->left = left;
+		top->right = right;
+		insertMinHeap(minHeap, top);
+	}
+
+	return extractMin(minHeap);
+}
+
+/**
+ * @brief Generates and prints Huffman codes for given characters and their frequencies.
+ *
+ * This function builds a Huffman Tree from the given character data and frequencies, and then prints
+ * the Huffman codes for each character by traversing the tree.
+ *
+ * @param data An array of characters.
+ * @param freq An array of frequencies corresponding to each character.
+ * @param size The number of characters.
+ */
+void HuffmanCodes(char data[], int freq[], int size) {
+	struct MinHeapNode* root = buildHuffmanTree(data, freq, size);
+	int arr[MAX_TREE_HT], top = 0;
+	printCodes(root, arr, top);
+}
+
+HuffmanCode huffmanCodes[] = {
+	{'a', "00"}, {'b', "01"}, {'c', "100"}, {'d', "101"},
+	{'e', "110"}, {'f', "111"}, {'1', "1100"}, {'2', "1101"}
+};
+
+/**
+ * @brief Generates Huffman codes for the given characters.
+ *
+ * This function generates Huffman codes for the characters in the input string `str`. It uses a simple
+ * approach to generate a code for each character, and stores the generated codes in the `huffmanCodes` array.
+ * Each character in the input string is assigned a unique Huffman code, which can be used for encoding purposes.
+ *
+ * @param str A pointer to the string of characters for which Huffman codes are to be generated.
+ * @param size The number of characters in the input string.
+ */
+void generateHuffmanCodes(char* str, int size) {
+	for (int i = 0; i < size; ++i) {
+		sprintf(huffmanCodes[(unsigned char)str[i]].code, "110%d", i % 2);
+	}
+}
+
+int huffmanCodesSize = sizeof(huffmanCodes) / sizeof(huffmanCodes[0]);
+
+/**
+ * @brief Encodes a given password using Huffman codes.
+ *
+ * This function encodes the input password by replacing each character in the password with its corresponding
+ * Huffman code. It traverses through each character of the password, looks up the corresponding Huffman code
+ * in the `huffmanCodes` array, and appends it to the output string `encodedPassword`.
+ *
+ * The `encodedPassword` is constructed by concatenating the Huffman codes of all the characters in the password.
+ * If a character does not have a Huffman code, it is ignored.
+ *
+ * @param password A pointer to the password string that needs to be encoded.
+ * @param encodedPassword A pointer to the output string where the encoded password will be stored.
+ */
+void encodePassword(const char* password, char* encodedPassword) {
+	encodedPassword[0] = '\0';
+	for (int i = 0; i < strlen(password); ++i) {
+		for (int j = 0; j < huffmanCodesSize; ++j) {
+			if (password[i] == huffmanCodes[j].character) {
+				strcat(encodedPassword, huffmanCodes[j].code);
+				break;
+			}
+		}
+	}
+}
