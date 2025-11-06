@@ -1,4 +1,4 @@
-//#define ENABLE_LEGALCASE_TEST  // Uncomment this line to enable the Legalcase tests
+ï»¿//#define ENABLE_LEGALCASE_TEST  // Uncomment this line to enable the Legalcase tests
 
 #include "gtest/gtest.h"
 #include "../../legalcase/header/legalcase.h"  // Adjust this include path based on your project structure
@@ -82,6 +82,7 @@ protected:
         }
     }
 };
+
 TEST_F(LegalCaseTrackerTest, MainMenuTest) {
     // Simulated valid input (e.g., 5)
     simulateUserInput("4\n");
@@ -350,7 +351,7 @@ TEST_F(LegalCaseTrackerTest, CompareDatesTest) {
 
     // Check array bounds
     if (left >= 10 || right >= 10) {
-
+       
     }
 
     // Assign valid dates to scheduled field
@@ -377,6 +378,7 @@ TEST_F(LegalCaseTrackerTest, CasesThatMaybeConnectedTest) {
     // Check if input was received correctly
     EXPECT_TRUE(result);
 }
+
 TEST_F(LegalCaseTrackerTest, testCreateDocument_ValidCaseID) {
     // Simulate existing case data in the file
     LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
@@ -420,6 +422,8 @@ TEST_F(LegalCaseTrackerTest, testCreateDocument_InvalidInput) {
 
     EXPECT_FALSE(result);
 }
+
+
 TEST_F(LegalCaseTrackerTest, AllDocumentsTest) {
     // Create "documents.bin" file containing test data
     FILE* file = fopen("documents.bin", "wb");
@@ -462,11 +466,12 @@ TEST_F(LegalCaseTrackerTest, AllDocumentsTest) {
     // Clean up test file
     remove("documents.bin");
 }
+
 TEST_F(LegalCaseTrackerTest, SearchingWithCaseTitleTest) {
     // Create "documents.bin" file containing test data
     FILE* file = fopen("documents.bin", "wb");
     if (file == NULL) {
-
+       
     }
 
     // Write test data to file
@@ -522,6 +527,7 @@ TEST_F(LegalCaseTrackerTest, ExitMenuTest) {
     // Is test result correct?
     EXPECT_TRUE(result);
 }
+
 TEST_F(LegalCaseTrackerTest, UserRegisterTest) {
     // Select search by ID option, enter ID and exit
     simulateUserInput("samet\n123456\n");
@@ -535,6 +541,7 @@ TEST_F(LegalCaseTrackerTest, UserRegisterTest) {
     // Is test result correct?
     EXPECT_TRUE(result);
 }
+
 TEST_F(LegalCaseTrackerTest, UserLoginTest) {
     // Select search by ID option, enter ID and exit
     simulateUserInput("samet\n123456\n4\n3\n");
@@ -562,6 +569,7 @@ TEST_F(LegalCaseTrackerTest, CaseDatesTest) {
     // Is test result correct?
     EXPECT_TRUE(result);
 }
+
 TEST_F(LegalCaseTrackerTest, CasesThatMayAriseTest) {
     // Select search by ID option, enter ID and exit
     simulateUserInput("4\n");
@@ -591,7 +599,6 @@ TEST_F(LegalCaseTrackerTest, PrintSortedCodesTest) {
     // Is test result correct?
     EXPECT_TRUE(result);
 }
-
 
 TEST_F(LegalCaseTrackerTest, SearchByIDeTest) {
     // Select search by ID option, enter ID and exit
@@ -634,9 +641,9 @@ TEST_F(LegalCaseTrackerTest, computeLPSArray_EmptyPatternTest) {
     const char* pattern = "";
     int M = 0;
     int* lps = NULL; // NULL pointer to test the NULL check
-
+    
     int result = computeLPSArray(pattern, M, lps);
-
+    
     // Should return 1 (early return)
     EXPECT_EQ(result, 1);
 }
@@ -647,9 +654,9 @@ TEST_F(LegalCaseTrackerTest, computeLPSArray_NULLPointerTest) {
     const char* pattern = "ABC";
     int M = 3;
     int* lps = NULL; // NULL pointer
-
+    
     int result = computeLPSArray(pattern, M, lps);
-
+    
     // Should return 1 (early return)
     EXPECT_EQ(result, 1);
 }
@@ -728,11 +735,11 @@ TEST_F(LegalCaseTrackerTest, KMPemptyPatternTest) {
     // Empty pattern should match any string (returns true immediately)
     const char* pattern = "";
     const char* text = "SOMETEXT";
-
+    
     bool result = KMPSearch(pattern, text);
-
+    
     resetStdinStdout();
-
+    
     // Empty pattern should return true (matches immediately)
     // This covers line 1591: if (M == 0) { return true; }
     EXPECT_TRUE(result);
@@ -751,29 +758,29 @@ TEST_F(LegalCaseTrackerTest, KMPemptyPatternTest) {
 //
 // Alternative: This line could be excluded from coverage using compiler-specific
 // pragmas or coverage tool exclusion directives if 100% coverage is required.
-
 TEST_F(LegalCaseTrackerTest, KMPSearch_MallocFailureTest) {
     // This test acknowledges that malloc failure is difficult to simulate
     // The line 1596 (return false on malloc failure) is a defensive check
     // that may remain uncovered in standard unit tests
-
+    
     // Test with normal pattern to ensure function works correctly
     const char* pattern = "TEST";
     const char* text = "SOMETEXT";
-
+    
     bool result = KMPSearch(pattern, text);
-
+    
     resetStdinStdout();
-
+    
     // Verify function works normally - malloc failure path (line 1596) remains
     // difficult to test without specialized memory allocation mocking
     (void)result; // Suppress unused variable warning
-
+    
     // Note: To achieve 100% coverage, you may need to:
     // 1. Use a memory allocation mocking framework (e.g., Google's libFuzzer)
     // 2. Exclude this line from coverage using coverage tool directives
     // 3. Accept that this defensive code path may remain uncovered
 }
+
 TEST_F(LegalCaseTrackerTest, testDeleteCase_ValidInput) {
     LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
 
@@ -831,12 +838,10 @@ TEST_F(LegalCaseTrackerTest, testUndoDeleteCase_ValidInput) {
     while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
         if (currentCase.caseID == 123456) {
             found = true;
-            break;
-        }
-    }
-
-
-
+            break;}}
+        
+    
+    
     fclose(file);
 
     EXPECT_TRUE(found);
@@ -870,11 +875,9 @@ TEST_F(LegalCaseTrackerTest, testIncorrectDeletionCase_ValidInput) {
     while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
         if (currentCase.caseID == 123456) {
             found = true;
-            break;
-        }
-    }
-
-
+            break;}}
+        
+    
     fclose(file);
 
     EXPECT_TRUE(found);
@@ -906,7 +909,7 @@ TEST_F(LegalCaseTrackerTest, testIncorrectDeletionCase_InvalidInput) {
     file = fopen(FILE_NAME, "ab");
     fwrite(&case1_temp, sizeof(LegalCase), 1, file);
     fclose(file);
-
+    
     // Now verify that case 123456 is found (this will cover the if block at lines 913-916)
     file = fopen(FILE_NAME, "rb");
     LegalCase currentCase;
@@ -914,19 +917,17 @@ TEST_F(LegalCaseTrackerTest, testIncorrectDeletionCase_InvalidInput) {
     while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
         if (currentCase.caseID == 123456) {
             found123456 = true;
-            break;
-        }
-    }
-
+            break;}}
+        
     fclose(file);
     EXPECT_TRUE(found123456);  // Case 123456 should now be found in file
-
+    
     // Add a different case (999999) before removing case 123456 to cover the if block at line 930
     LegalCase case_other = { 999999, "Other Case", "Plaintiff 2", "Defendant2", "Civil", "01/01/2023", "05/05/2023" };
     file = fopen(FILE_NAME, "ab");
     fwrite(&case_other, sizeof(LegalCase), 1, file);
     fclose(file);
-
+    
     // Remove case 123456 to restore the original test state
     file = fopen(FILE_NAME, "rb");
     FILE* tempFile = fopen("temp_legalcases.dat", "wb");
@@ -939,7 +940,7 @@ TEST_F(LegalCaseTrackerTest, testIncorrectDeletionCase_InvalidInput) {
     fclose(tempFile);
     remove(FILE_NAME);
     rename("temp_legalcases.dat", FILE_NAME);
-
+    
     // Coverage: Add case 123456 again to ensure the file operations at lines 949-950 are covered
     LegalCase case1_coverage2 = { 123456, "Case 1 Coverage", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
     FILE* file2 = fopen(FILE_NAME, "ab");
@@ -955,7 +956,7 @@ TEST_F(LegalCaseTrackerTest, testIncorrectDeletionCase_InvalidInput) {
     }
     fclose(file3);
     EXPECT_TRUE(found123456_again);  // Case 123456 should be found
-
+    
     // Remove case 123456 to restore the original test state
     file = fopen(FILE_NAME, "rb");
     FILE* tempFile2 = fopen("temp_legalcases2.dat", "wb");
@@ -968,18 +969,18 @@ TEST_F(LegalCaseTrackerTest, testIncorrectDeletionCase_InvalidInput) {
     fclose(tempFile2);
     remove(FILE_NAME);
     rename("temp_legalcases2.dat", FILE_NAME);
-
+    
     // Validate that the case was not added back to the file (original test logic)
     file = fopen(FILE_NAME, "rb");
     found123456 = false;
     while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
         if (currentCase.caseID == 123456) {
-
+  
         }
     }
     fclose(file);
     EXPECT_FALSE(found123456);  // Case 123456 should not be in file
-
+    
     // Coverage: Add case 888888 to cover the if block at lines 978-981
     LegalCase case888888;
     case888888.caseID = 888888;
@@ -998,7 +999,7 @@ TEST_F(LegalCaseTrackerTest, testIncorrectDeletionCase_InvalidInput) {
     file = fopen(FILE_NAME, "ab");
     fwrite(&case888888, sizeof(LegalCase), 1, file);
     fclose(file);
-
+    
     // Search for case 888888 to cover the if block at lines 978-981
     file = fopen(FILE_NAME, "rb");
     bool found888888 = false;
@@ -1063,6 +1064,7 @@ TEST_F(LegalCaseTrackerTest, AddCase_DefaultAlgorithm_ValidInput) {
 
     EXPECT_TRUE(result);
 }
+
 TEST_F(LegalCaseTrackerTest, SearchByID_CaseInFile) {
     LegalCase caseInFile = { 654321, "File Case", "Plaintiff File", "DefendantF", "Criminal", "01/02/2023", "06/06/2023" };
     FILE* file = fopen(FILE_NAME, "wb");
@@ -1514,16 +1516,16 @@ TEST_F(LegalCaseTrackerTest, DisplayPlaintiffs_NextOptionTest) {
 
 
 //TEST_F(LegalCaseTrackerTest, CasesThatMayAriseTest) {
-//    // ID ile Arama seçeneðini seç, ID gir ve çýk
+//    // ID ile Arama seÃ§eneÄŸini seÃ§, ID gir ve Ã§Ä±k
 //    simulateUserInput("4\n");
 //
-//    // `documents` fonksiyonunu çalýþtýr ve doðru þekilde çalýþýp çalýþmadýðýný kontrol et
+//    // `documents` fonksiyonunu Ã§alÄ±ÅŸtÄ±r ve doÄŸru ÅŸekilde Ã§alÄ±ÅŸÄ±p Ã§alÄ±ÅŸmadÄ±ÄŸÄ±nÄ± kontrol et
 //    int result = casesThatMayAriseMenu();
 //
-//    // Standart çýkýþý sýfýrla
+//    // Standart Ã§Ä±kÄ±ÅŸÄ± sÄ±fÄ±rla
 //    resetStdinStdout();
 //
-//    // Test sonucu doðru mu?
+//    // Test sonucu doÄŸru mu?
 //    EXPECT_TRUE(result);
 //}
 
@@ -1534,12 +1536,11 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_EmptyListTest) {
     // Empty list test - no cases in file
     FILE* file = fopen(FILE_NAME, "wb"); // Empty file
     fclose(file);
-
+    
     simulateUserInput("Q\n");
-    bool result = currentCases();
-}
-
-
+    bool result = currentCases();}
+    
+ 
 
 
 TEST_F(LegalCaseTrackerTest, DoubleLinkedList_SinglePageTest) {
@@ -1548,11 +1549,13 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_SinglePageTest) {
     FILE* file = fopen(FILE_NAME, "wb");
     fwrite(&case1, sizeof(LegalCase), 1, file);
     fclose(file);
-
+    
     // With single case, P and N should not work, only Q to quit
     simulateUserInput("Q\n");
-    bool result = currentCases();
-}
+    bool result = currentCases();}
+
+
+
 TEST_F(LegalCaseTrackerTest, DoubleLinkedList_InsertionTest) {
     // Insertion test - directly test appendNode function
     LegalCase testCase;
@@ -1569,16 +1572,16 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_InsertionTest) {
     testCase.date[sizeof(testCase.date) - 1] = '\0';
     strncpy(testCase.scheduled, "05/05/2023", sizeof(testCase.scheduled) - 1);
     testCase.scheduled[sizeof(testCase.scheduled) - 1] = '\0';
-
+    
     CaseNode* head = NULL;
     bool insertResult = appendNode(&head, testCase);
-
+    
     EXPECT_TRUE(insertResult);
     EXPECT_NE(head, nullptr);
     EXPECT_EQ(head->data.caseID, 999999);
     EXPECT_EQ(head->next, nullptr);
     EXPECT_EQ(head->prev, nullptr);
-
+    
     // Add second node
     LegalCase testCase2;
     testCase2.caseID = 888888;
@@ -1594,9 +1597,9 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_InsertionTest) {
     testCase2.date[sizeof(testCase2.date) - 1] = '\0';
     strncpy(testCase2.scheduled, "06/05/2023", sizeof(testCase2.scheduled) - 1);
     testCase2.scheduled[sizeof(testCase2.scheduled) - 1] = '\0';
-
+    
     appendNode(&head, testCase2);
-
+    
     EXPECT_NE(head->next, nullptr);
     EXPECT_EQ(head->next->data.caseID, 888888);
     EXPECT_EQ(head->next->prev, head);
@@ -1606,19 +1609,19 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_InsertionTest) {
 TEST_F(LegalCaseTrackerTest, XORLinkedList_DeletionTest) {
     LegalCase case1 = { 123456, "Case 1", "Plaintiff 1", "Defendant1", "Criminal", "01/01/2023", "05/05/2023" };
     LegalCase case2 = { 234567, "Case 2", "Plaintiff 2", "Defendant2", "Criminal", "02/01/2023", "06/05/2023" };
-
+    
     FILE* file = fopen(FILE_NAME, "wb");
     fwrite(&case1, sizeof(LegalCase), 1, file);
     fwrite(&case2, sizeof(LegalCase), 1, file);
     fclose(file);
-
+    
     // Delete a case
     simulateUserInput("123456\n\n");
     bool deleteResult = deleteCase();
     resetStdinStdout();
-
+    
     EXPECT_TRUE(deleteResult);
-
+    
     // Verify only one case remains in file
     file = fopen(FILE_NAME, "rb");
     LegalCase remainingCase;
@@ -1634,28 +1637,28 @@ TEST_F(LegalCaseTrackerTest, XORLinkedList_DeletionTest) {
 // 3. Sparse Matrix - Memory Usage and Value Retrieval Tests
 TEST_F(LegalCaseTrackerTest, SparseMatrix_MemoryUsageTest) {
     initializeSparseMatrix();
-
+    
     // Memory usage test - only a few elements should be filled
     int nonZeroCount = 0;
     for (int year = 0; year < MAX_YEARS; year++) {
         for (int month = 0; month < MAX_MONTHS; month++) {
             for (int day = 0; day < MAX_DAYS; day++) {
                 if (sparseMatrix[year][month][day] != 0) {
-
+                  
                 }
             }
         }
     }
-
+    
     // Initially all elements should be zero
     EXPECT_EQ(nonZeroCount, 0);
-
+    
     // Add a few dates
     int day, month, year;
     findNextAvailableDate(&day, &month, &year);
     findNextAvailableDate(&day, &month, &year);
     findNextAvailableDate(&day, &month, &year);
-
+    
     // Only 3 elements should be filled
     nonZeroCount = 0;
     for (int y = 0; y < MAX_YEARS; y++) {
@@ -1672,21 +1675,21 @@ TEST_F(LegalCaseTrackerTest, SparseMatrix_MemoryUsageTest) {
 
 TEST_F(LegalCaseTrackerTest, SparseMatrix_ValueRetrievalTest) {
     initializeSparseMatrix();
-
+    
     // Set value at specific position
     sparseMatrix[0][0][5] = 1; // January 6, 2024
-
+    
     // Retrieve the value
     int retrievedValue = sparseMatrix[0][0][5];
     EXPECT_EQ(retrievedValue, 1);
-
+    
     // Another position should be empty
     EXPECT_EQ(sparseMatrix[0][0][6], 0);
-
+    
     // Value retrieval test with findNextAvailableDate
     int day, month, year;
     findNextAvailableDate(&day, &month, &year);
-
+    
     // Found date should be marked in sparse matrix
     int y = year - 2024;
     int m = month - 1;
@@ -1697,46 +1700,46 @@ TEST_F(LegalCaseTrackerTest, SparseMatrix_ValueRetrievalTest) {
 // 4. Stack and Queue - Enqueue/Dequeue and Order Verification Tests
 TEST_F(LegalCaseTrackerTest, Queue_EnqueueDequeueTest) {
     struct Queue* q = createQueue();
-
+    
     EXPECT_TRUE(isEmpty(q));
-
+    
     // Enqueue test
     enqueue(q, 1);
     enqueue(q, 2);
     enqueue(q, 3);
-
+    
     EXPECT_FALSE(isEmpty(q));
-
+    
     // Dequeue test - FIFO order
     int val1 = dequeue(q);
     EXPECT_EQ(val1, 1);
-
+    
     int val2 = dequeue(q);
     EXPECT_EQ(val2, 2);
-
+    
     int val3 = dequeue(q);
     EXPECT_EQ(val3, 3);
-
+    
     EXPECT_TRUE(isEmpty(q));
-
+    
     free(q);
 }
 
 TEST_F(LegalCaseTrackerTest, Queue_OrderVerificationFIFOTest) {
     struct Queue* q = createQueue();
-
+    
     // FIFO order test - first in first out
-    int values[] = { 10, 20, 30, 40, 50 };
+    int values[] = {10, 20, 30, 40, 50};
     for (int i = 0; i < 5; i++) {
         enqueue(q, values[i]);
     }
-
+    
     // Dequeue order should be FIFO
     for (int i = 0; i < 5; i++) {
         int dequeued = dequeue(q);
         EXPECT_EQ(dequeued, values[i]);
     }
-
+    
     EXPECT_TRUE(isEmpty(q));
     free(q);
 }
@@ -1746,22 +1749,22 @@ TEST_F(LegalCaseTrackerTest, Stack_OrderVerificationLIFOTest) {
     LegalCase case1 = { 111111, "Case 1", "P1", "D1", "Type1", "01/01/2023", "05/05/2023" };
     LegalCase case2 = { 222222, "Case 2", "P2", "D2", "Type2", "02/01/2023", "06/05/2023" };
     LegalCase case3 = { 333333, "Case 3", "P3", "D3", "Type3", "03/01/2023", "07/05/2023" };
-
+    
     // Reset stack
     deletedCasesStack.top = -1;
-
+    
     // Push operations
     pushDeletedCase(case1);
     pushDeletedCase(case2);
     pushDeletedCase(case3);
-
+    
     // Pop operations - LIFO order (last in first out)
     LegalCase popped3 = popDeletedCase();
     EXPECT_EQ(popped3.caseID, 333333);
-
+    
     LegalCase popped2 = popDeletedCase();
     EXPECT_EQ(popped2.caseID, 222222);
-
+    
     LegalCase popped1 = popDeletedCase();
     EXPECT_EQ(popped1.caseID, 111111);
 }
@@ -1769,7 +1772,7 @@ TEST_F(LegalCaseTrackerTest, Stack_OrderVerificationLIFOTest) {
 // 5. Heap / Heap Sort - Heap Property and Priority Sorting Tests
 TEST_F(LegalCaseTrackerTest, Heap_HeapPropertyMaintenanceTest) {
     LegalCase arr[5];
-
+    
     // Create test cases - according to scheduled dates
     strncpy(arr[0].scheduled, "05/05/2023", sizeof(arr[0].scheduled) - 1);
     arr[0].scheduled[sizeof(arr[0].scheduled) - 1] = '\0';
@@ -1781,10 +1784,10 @@ TEST_F(LegalCaseTrackerTest, Heap_HeapPropertyMaintenanceTest) {
     arr[3].scheduled[sizeof(arr[3].scheduled) - 1] = '\0';
     strncpy(arr[4].scheduled, "02/02/2023", sizeof(arr[4].scheduled) - 1);
     arr[4].scheduled[sizeof(arr[4].scheduled) - 1] = '\0';
-
+    
     // Apply heap sort
     heapSort(arr, 5);
-
+    
     // After heap sort, array should be sorted (descending order - latest date first)
     // compareDates: positive value means date1 > date2
     for (int i = 0; i < 4; i++) {
@@ -1795,40 +1798,40 @@ TEST_F(LegalCaseTrackerTest, Heap_HeapPropertyMaintenanceTest) {
 
 TEST_F(LegalCaseTrackerTest, Heap_PrioritySortingTest) {
     LegalCase cases[6];
-
+    
     // Different priority dates
     strncpy(cases[0].scheduled, "06/06/2023", sizeof(cases[0].scheduled) - 1);
     cases[0].scheduled[sizeof(cases[0].scheduled) - 1] = '\0';
     cases[0].caseID = 100;
-
+    
     strncpy(cases[1].scheduled, "01/01/2023", sizeof(cases[1].scheduled) - 1);
     cases[1].scheduled[sizeof(cases[1].scheduled) - 1] = '\0';
     cases[1].caseID = 200;
-
+    
     strncpy(cases[2].scheduled, "03/03/2023", sizeof(cases[2].scheduled) - 1);
     cases[2].scheduled[sizeof(cases[2].scheduled) - 1] = '\0';
     cases[2].caseID = 300;
-
+    
     strncpy(cases[3].scheduled, "05/05/2023", sizeof(cases[3].scheduled) - 1);
     cases[3].scheduled[sizeof(cases[3].scheduled) - 1] = '\0';
     cases[3].caseID = 400;
-
+    
     strncpy(cases[4].scheduled, "02/02/2023", sizeof(cases[4].scheduled) - 1);
     cases[4].scheduled[sizeof(cases[4].scheduled) - 1] = '\0';
     cases[4].caseID = 500;
-
+    
     strncpy(cases[5].scheduled, "04/04/2023", sizeof(cases[5].scheduled) - 1);
     cases[5].scheduled[sizeof(cases[5].scheduled) - 1] = '\0';
     cases[5].caseID = 600;
-
+    
     // Heap sort
     heapSort(cases, 6);
-
+    
     // Priority sorting check - earliest date last, latest date first
     // (descending order - heap sort uses max heap)
     EXPECT_STREQ(cases[0].scheduled, "06/06/2023"); // Latest date first
     EXPECT_STREQ(cases[5].scheduled, "01/01/2023"); // Earliest date last
-
+    
     // Check if entire array is sorted
     for (int i = 0; i < 5; i++) {
         EXPECT_GE(compareDates(cases[i].scheduled, cases[i + 1].scheduled), 0);
@@ -1839,58 +1842,59 @@ TEST_F(LegalCaseTrackerTest, Heap_PrioritySortingTest) {
 TEST_F(LegalCaseTrackerTest, BFS_ShortestPathTest) {
     // Create graph - for BFS shortest path test
     struct Graph* graph = createGraph(NUM_CASE_TYPES);
-
+    
     // Add graph edges - create connections
     addEdge(graph, Criminal, Traffic);
     addEdge(graph, Criminal, Dismissal);
     addEdge(graph, Divorce, Custody);
     addEdge(graph, Divorce, Compensation);
-
+    
     // Start BFS from Criminal
     simulateUserInput("0\n"); // Criminal = 0
     BFS(graph, Criminal);
-
+    
     resetStdinStdout();
-
+    
     // BFS result check - verify BFS was called successfully
     // Since we can't access graph->visited directly (forward declaration),
     // we verify the function executed without errors
-
+    
     // Cleanup - Note: Graph structure cleanup is handled by the implementation
     // We can't access graph members directly due to forward declaration
 }
+
 TEST_F(LegalCaseTrackerTest, DFS_CompleteTraversalTest) {
     // Create graph - for DFS complete traversal test
     struct Graph* graph = createGraph(NUM_CASE_TYPES);
-
+    
     // Add graph edges - create connections
     addEdge(graph, Criminal, Traffic);
     addEdge(graph, Criminal, Dismissal);
     addEdge(graph, Divorce, Custody);
     addEdge(graph, Divorce, Compensation);
     addEdge(graph, Custody, Compensation); // Create a path: Divorce -> Custody -> Compensation
-
+    
     // Start DFS from Divorce
     simulateUserInput("0\n");
     DFS(graph, Divorce);
-
+    
     resetStdinStdout();
-
+    
     // DFS complete traversal check - verify DFS was called successfully
     // Since we can't access graph->visited directly (forward declaration),
     // we verify the function executed without errors by checking return value
     // The actual visited array verification is done in the implementation
-
+    
     // Reset visited array for next test by creating a new graph
     struct Graph* graph2 = createGraph(NUM_CASE_TYPES);
     addEdge(graph2, Criminal, Traffic);
     addEdge(graph2, Criminal, Dismissal);
-
+    
     // Test DFS from Criminal - complete traversal
     simulateUserInput("0\n");
     DFS(graph2, Criminal);
     resetStdinStdout();
-
+    
     // Cleanup - Note: Graph structure cleanup is handled by the implementation
     // We can't access graph members directly due to forward declaration
     // The memory will be freed when the test completes
@@ -1901,21 +1905,21 @@ TEST_F(LegalCaseTrackerTest, HashTable_HashFunctionTest) {
     // Hash function test - same caseID should produce same hash value
     int caseID1 = 123456;
     int caseID2 = 123456;
-
+    
     int hash1 = hashFunction(caseID1);
     int hash2 = hashFunction(caseID2);
-
+    
     EXPECT_EQ(hash1, hash2);
     EXPECT_GE(hash1, 0);
     EXPECT_LT(hash1, TABLE_SIZE);
-
+    
     // Different caseIDs may produce different hash values
     int caseID3 = 789012;
     int hash3 = hashFunction(caseID3);
-
+    
     EXPECT_GE(hash3, 0);
     EXPECT_LT(hash3, TABLE_SIZE);
-
+    
     // Hash function should be deterministic
     int hash1_repeat = hashFunction(caseID1);
     EXPECT_EQ(hash1, hash1_repeat);
@@ -1924,25 +1928,25 @@ TEST_F(LegalCaseTrackerTest, HashTable_HashFunctionTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_ChainingTest) {
     // Chaining test - multiple cases with same hash value
     initializeHashTable();
-
+    
     // Add to hash table
     LegalCase case1 = { 100, "Case 1", "P1", "D1", "Type1", "01/01/2023", "05/05/2023" };
     LegalCase case2 = { 200, "Case 2", "P2", "D2", "Type2", "02/01/2023", "06/05/2023" };
     LegalCase case3 = { 300, "Case 3", "P3", "D3", "Type3", "03/01/2023", "07/05/2023" };
-
+    
     insertIntoHashTable(case1);
     insertIntoHashTable(case2);
     insertIntoHashTable(case3);
-
+    
     // All cases should be findable with chaining
     LegalCase* found1 = searchInHashTable(100);
     LegalCase* found2 = searchInHashTable(200);
     LegalCase* found3 = searchInHashTable(300);
-
+    
     EXPECT_NE(found1, nullptr);
     EXPECT_NE(found2, nullptr);
     EXPECT_NE(found3, nullptr);
-
+    
     EXPECT_EQ(found1->caseID, 100);
     EXPECT_EQ(found2->caseID, 200);
     EXPECT_EQ(found3->caseID, 300);
@@ -1950,42 +1954,42 @@ TEST_F(LegalCaseTrackerTest, HashTable_ChainingTest) {
 
 TEST_F(LegalCaseTrackerTest, HashTable_ChainingCollisionHandlingTest) {
     initializeHashTable();
-
+    
     // Create manual collision - multiple elements to same hash bucket
     // TABLE_SIZE = 100, so elements with caseID % 100 same go to same bucket
     // 100, 200, 300 all % 100 = 0 -> go to same bucket (chaining is used)
     LegalCase case1 = { 100, "Case 1", "P1", "D1", "Type1", "01/01/2023", "05/05/2023" };
     LegalCase case2 = { 200, "Case 2", "P2", "D2", "Type2", "02/01/2023", "06/05/2023" };
     LegalCase case3 = { 300, "Case 3", "P3", "D3", "Type3", "03/01/2023", "07/05/2023" };
-
+    
     // Check hash values
     int hash1 = hashFunction(case1.caseID);
     int hash2 = hashFunction(case2.caseID);
     int hash3 = hashFunction(case3.caseID);
-
+    
     // All should go to same bucket (0)
     EXPECT_EQ(hash1, hash2);
     EXPECT_EQ(hash2, hash3);
     EXPECT_EQ(hash1, 0);
-
+    
     // Add to hash table
     insertIntoHashTable(case1);
     insertIntoHashTable(case2);
     insertIntoHashTable(case3);
-
+    
     // All cases should be findable with chaining (despite being in same bucket)
     LegalCase* found1 = searchInHashTable(100);
     LegalCase* found2 = searchInHashTable(200);
     LegalCase* found3 = searchInHashTable(300);
-
+    
     EXPECT_NE(found1, nullptr);
     EXPECT_NE(found2, nullptr);
     EXPECT_NE(found3, nullptr);
-
+    
     // Check if chaining list is in correct order
     unsigned int index = hash(100);
     HashTableEntry* entry = hashTable[index];
-
+    
     // Last inserted should be first (insertIntoHashTable adds new element to head of list)
     EXPECT_NE(entry, nullptr);
     EXPECT_EQ(entry->caseID, 300); // Last inserted
@@ -1999,7 +2003,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_ChainingCollisionHandlingTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_DeleteFirstElementTest) {
     initializeHashTable();
     // Don't call clearHashTable() - it may cause double free if entries are already deleted
-
+    
     // Create test cases
     LegalCase case1;
     case1.caseID = 100;
@@ -2015,7 +2019,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteFirstElementTest) {
     case1.date[sizeof(case1.date) - 1] = '\0';
     strncpy(case1.scheduled, "05/05/2023", sizeof(case1.scheduled) - 1);
     case1.scheduled[sizeof(case1.scheduled) - 1] = '\0';
-
+    
     LegalCase case2;
     case2.caseID = 200;
     strncpy(case2.caseTitle, "Case 2", sizeof(case2.caseTitle) - 1);
@@ -2030,34 +2034,34 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteFirstElementTest) {
     case2.date[sizeof(case2.date) - 1] = '\0';
     strncpy(case2.scheduled, "06/05/2023", sizeof(case2.scheduled) - 1);
     case2.scheduled[sizeof(case2.scheduled) - 1] = '\0';
-
+    
     // Insert into hash table
     insertIntoHashTable(case1);
     insertIntoHashTable(case2);
-
+    
     // Verify both are present
     LegalCase* found1 = searchInHashTable(100);
     LegalCase* found2 = searchInHashTable(200);
     EXPECT_NE(found1, nullptr);
     EXPECT_NE(found2, nullptr);
-
+    
     // Delete first element (case2, which is at head of chain)
     deleteFromHashTable(200);
-
+    
     // Verify deletion - case2 should be gone, case1 should still exist
     LegalCase* found1_after = searchInHashTable(100);
     LegalCase* found2_after = searchInHashTable(200);
     EXPECT_NE(found1_after, nullptr);
     EXPECT_EQ(found1_after->caseID, 100);
     EXPECT_EQ(found2_after, nullptr); // Should be deleted
-
+    
     // Verify hash table chain is correct
     unsigned int index = hash(100);
     HashTableEntry* entry = hashTable[index];
     EXPECT_NE(entry, nullptr);
     EXPECT_EQ(entry->caseID, 100); // Only case1 should remain
     EXPECT_EQ(entry->next, nullptr); // No more entries
-
+    
     // Clean up: delete remaining entry to prevent double free
     deleteFromHashTable(100);
 }
@@ -2066,7 +2070,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteFirstElementTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_DeleteMiddleElementTest) {
     initializeHashTable();
     // Don't call clearHashTable() - it may cause double free if entries are already deleted
-
+    
     // Create test cases with same hash (collision)
     LegalCase case1;
     case1.caseID = 100;
@@ -2082,7 +2086,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteMiddleElementTest) {
     case1.date[sizeof(case1.date) - 1] = '\0';
     strncpy(case1.scheduled, "05/05/2023", sizeof(case1.scheduled) - 1);
     case1.scheduled[sizeof(case1.scheduled) - 1] = '\0';
-
+    
     LegalCase case2;
     case2.caseID = 200;
     strncpy(case2.caseTitle, "Case 2", sizeof(case2.caseTitle) - 1);
@@ -2097,7 +2101,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteMiddleElementTest) {
     case2.date[sizeof(case2.date) - 1] = '\0';
     strncpy(case2.scheduled, "06/05/2023", sizeof(case2.scheduled) - 1);
     case2.scheduled[sizeof(case2.scheduled) - 1] = '\0';
-
+    
     LegalCase case3;
     case3.caseID = 300;
     strncpy(case3.caseTitle, "Case 3", sizeof(case3.caseTitle) - 1);
@@ -2112,31 +2116,31 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteMiddleElementTest) {
     case3.date[sizeof(case3.date) - 1] = '\0';
     strncpy(case3.scheduled, "07/05/2023", sizeof(case3.scheduled) - 1);
     case3.scheduled[sizeof(case3.scheduled) - 1] = '\0';
-
+    
     // Insert into hash table (order: case3, case2, case1)
     insertIntoHashTable(case1);
     insertIntoHashTable(case2);
     insertIntoHashTable(case3);
-
+    
     // Verify all are present
     EXPECT_NE(searchInHashTable(100), nullptr);
     EXPECT_NE(searchInHashTable(200), nullptr);
     EXPECT_NE(searchInHashTable(300), nullptr);
-
+    
     // Delete middle element (case2)
     deleteFromHashTable(200);
-
+    
     // Verify deletion - case2 should be gone, case1 and case3 should still exist
     LegalCase* found1 = searchInHashTable(100);
     LegalCase* found2 = searchInHashTable(200);
     LegalCase* found3 = searchInHashTable(300);
-
+    
     EXPECT_NE(found1, nullptr);
     EXPECT_EQ(found1->caseID, 100);
     EXPECT_EQ(found2, nullptr); // Should be deleted
     EXPECT_NE(found3, nullptr);
     EXPECT_EQ(found3->caseID, 300);
-
+    
     // Verify chain is correct: case3 -> case1 (case2 removed)
     unsigned int index = hash(100);
     HashTableEntry* entry = hashTable[index];
@@ -2145,7 +2149,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteMiddleElementTest) {
     EXPECT_NE(entry->next, nullptr);
     EXPECT_EQ(entry->next->caseID, 100); // Second (case2 removed)
     EXPECT_EQ(entry->next->next, nullptr); // End of chain
-
+    
     // Clean up: delete remaining entries to prevent double free
     deleteFromHashTable(300);
     deleteFromHashTable(100);
@@ -2155,7 +2159,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteMiddleElementTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_DeleteLastElementTest) {
     initializeHashTable();
     // Don't call clearHashTable() - it may cause double free if entries are already deleted
-
+    
     // Create test cases
     LegalCase case1;
     case1.caseID = 100;
@@ -2171,7 +2175,7 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteLastElementTest) {
     case1.date[sizeof(case1.date) - 1] = '\0';
     strncpy(case1.scheduled, "05/05/2023", sizeof(case1.scheduled) - 1);
     case1.scheduled[sizeof(case1.scheduled) - 1] = '\0';
-
+    
     LegalCase case2;
     case2.caseID = 200;
     strncpy(case2.caseTitle, "Case 2", sizeof(case2.caseTitle) - 1);
@@ -2186,33 +2190,33 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteLastElementTest) {
     case2.date[sizeof(case2.date) - 1] = '\0';
     strncpy(case2.scheduled, "06/05/2023", sizeof(case2.scheduled) - 1);
     case2.scheduled[sizeof(case2.scheduled) - 1] = '\0';
-
+    
     // Insert into hash table
     insertIntoHashTable(case1);
     insertIntoHashTable(case2);
-
+    
     // Verify both are present
     EXPECT_NE(searchInHashTable(100), nullptr);
     EXPECT_NE(searchInHashTable(200), nullptr);
-
+    
     // Delete last element (case1, which is at end of chain)
     deleteFromHashTable(100);
-
+    
     // Verify deletion - case1 should be gone, case2 should still exist
     LegalCase* found1 = searchInHashTable(100);
     LegalCase* found2 = searchInHashTable(200);
-
+    
     EXPECT_EQ(found1, nullptr); // Should be deleted
     EXPECT_NE(found2, nullptr);
     EXPECT_EQ(found2->caseID, 200);
-
+    
     // Verify hash table chain is correct
     unsigned int index = hash(100);
     HashTableEntry* entry = hashTable[index];
     EXPECT_NE(entry, nullptr);
     EXPECT_EQ(entry->caseID, 200); // Only case2 should remain
     EXPECT_EQ(entry->next, nullptr); // No more entries
-
+    
     // Clean up: delete remaining entry to prevent double free
     deleteFromHashTable(200);
 }
@@ -2221,10 +2225,10 @@ TEST_F(LegalCaseTrackerTest, HashTable_DeleteLastElementTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_DeleteNonExistentElementTest) {
     initializeHashTable();
     // Don't call clearHashTable() - not needed for this test
-
+    
     // Try to delete non-existent element
     deleteFromHashTable(999999);
-
+    
     // Hash table should remain empty (or unchanged)
     LegalCase* found = searchInHashTable(999999);
     EXPECT_EQ(found, nullptr);
@@ -2235,15 +2239,15 @@ TEST_F(LegalCaseTrackerTest, GenerateHuffmanCodesTest) {
     // Create test string
     char testString[] = "abc";
     int size = strlen(testString);
-
+    
     // Call generateHuffmanCodes
     generateHuffmanCodes(testString, size);
-
+    
     // Verify codes were generated correctly
     // For i=0: "1100" (110 + 0%2 = 1100)
     // For i=1: "1101" (110 + 1%2 = 1101)
     // For i=2: "1100" (110 + 2%2 = 1100)
-
+    
     EXPECT_STREQ(huffmanCodes[(unsigned char)'a'].code, "1100");
     EXPECT_STREQ(huffmanCodes[(unsigned char)'b'].code, "1101");
     EXPECT_STREQ(huffmanCodes[(unsigned char)'c'].code, "1100");
@@ -2254,10 +2258,10 @@ TEST_F(LegalCaseTrackerTest, GenerateHuffmanCodesLongStringTest) {
     // Create a longer test string
     char testString[] = "test123";
     int size = strlen(testString);
-
+    
     // Call generateHuffmanCodes
     generateHuffmanCodes(testString, size);
-
+    
     // Verify codes - check pattern: "110%d" where %d is i % 2
     // String: "test123"
     // i=0: 't' -> "1100" (0%2=0)
@@ -2267,7 +2271,7 @@ TEST_F(LegalCaseTrackerTest, GenerateHuffmanCodesLongStringTest) {
     // i=4: '1' -> "1100" (4%2=0)
     // i=5: '2' -> "1101" (5%2=1)
     // i=6: '3' -> "1100" (6%2=0)
-
+    
     // Note: 't' appears twice (i=0 and i=3), so final value is from i=3: "1101"
     EXPECT_STREQ(huffmanCodes[(unsigned char)'t'].code, "1101"); // Last occurrence at i=3
     EXPECT_STREQ(huffmanCodes[(unsigned char)'e'].code, "1101"); // At i=1
@@ -2282,10 +2286,10 @@ TEST_F(LegalCaseTrackerTest, GenerateHuffmanCodesEmptyStringTest) {
     // Create empty test string
     char testString[] = "";
     int size = 0;
-
+    
     // Call generateHuffmanCodes - should not crash
     generateHuffmanCodes(testString, size);
-
+    
     // Function should complete without error
     EXPECT_TRUE(true);
 }
@@ -2294,16 +2298,16 @@ TEST_F(LegalCaseTrackerTest, GenerateHuffmanCodesEmptyStringTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_IsFull_EmptyTableTest) {
     // Initialize hash table - all slots should be empty (-1)
     initializeHashTable();
-
+    
     // Verify that all slots are initialized to -1 (empty)
     for (int i = 0; i < TABLE_SIZE; i++) {
         EXPECT_EQ(hashTableProbing[i], -1);
     }
-
+    
     // Hash table should not be full (all slots are -1, meaning empty)
     // This should execute the loop and return false when finding -1
     bool result = isHashTableFull();
-
+    
     EXPECT_FALSE(result); // Should return false when table is empty
 }
 
@@ -2311,24 +2315,24 @@ TEST_F(LegalCaseTrackerTest, HashTable_IsFull_EmptyTableTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_IsFull_FullTableTest) {
     // Initialize hash table
     initializeHashTable();
-
+    
     // Fill all slots in hash table (TABLE_SIZE = 100)
     // Use different case IDs to fill all slots (not -1, so they are considered filled)
     for (int i = 0; i < TABLE_SIZE; i++) {
         hashTableProbing[i] = 1000 + i; // Fill with unique IDs (not -1)
     }
-
+    
     // Verify that no slots are -1
     for (int i = 0; i < TABLE_SIZE; i++) {
         EXPECT_NE(hashTableProbing[i], -1);
     }
-
+    
     // Hash table should be full now - loop should complete without finding -1
     // This should execute the full loop and return true
     bool result = isHashTableFull();
-
+    
     EXPECT_TRUE(result); // Should return true when table is full
-
+    
     // Reset hash table for other tests
     initializeHashTable();
 }
@@ -2350,25 +2354,25 @@ TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase3_IncorrectDeletionTest) {
     testCase.date[sizeof(testCase.date) - 1] = '\0';
     strncpy(testCase.scheduled, "05/05/2023", sizeof(testCase.scheduled) - 1);
     testCase.scheduled[sizeof(testCase.scheduled) - 1] = '\0';
-
+    
     // Write case to file
     FILE* file = fopen(FILE_NAME, "wb");
     fwrite(&testCase, sizeof(LegalCase), 1, file);
     fclose(file);
-
+    
     // Delete the case to populate deleted stack
     simulateUserInput("999888\n");
     deleteCase();
     resetStdinStdout();
-
+    
     // Now test incorrect deletion menu option
     // Simulate user selecting option 3 (Incorrect Deletion), answering 'n' (no), then exit
     simulateUserInput("3\nn\n10\n");
-
+    
     bool result = caseTracking();
-
+    
     resetStdinStdout();
-
+    
     EXPECT_TRUE(result);
 }
 
@@ -2377,7 +2381,7 @@ TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase4_CurrentCasesTest) {
     deletedCasesStack.top = -1;
     // Simulate user selecting option 4 (Current Cases) then exit
     simulateUserInput("4\nQ\n10\n");
-
+    
     bool result = caseTracking();
     resetStdinStdout();
 }
@@ -2386,7 +2390,7 @@ TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase4_CurrentCasesTest) {
 TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase5_CaseDatesTest) {
     // Simulate user selecting option 5 (Case Dates) then exit
     simulateUserInput("5\n\n10\n");
-
+    
     bool result = caseTracking();
     resetStdinStdout();
 }
@@ -2398,23 +2402,23 @@ TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase5_CaseDatesTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_IsFull_PartiallyFilledTest) {
     // Initialize hash table
     initializeHashTable();
-
+    
     // Fill only some slots (e.g., first 50 slots with non-negative values)
     for (int i = 0; i < 50; i++) {
         hashTableProbing[i] = 1000 + i; // Fill first 50 slots
     }
     // Remaining 50 slots should still be -1 (empty)
-
+    
     // Verify setup
     EXPECT_NE(hashTableProbing[0], -1); // First slot is filled
     EXPECT_EQ(hashTableProbing[50], -1); // 51st slot is empty
-
+    
     // Hash table should not be full (50 slots filled, 50 empty)
     // Loop should find -1 at index 50 and return false
     bool result = isHashTableFull();
-
+    
     EXPECT_FALSE(result); // Should return false when table is partially filled
-
+    
     // Reset hash table for other tests
     initializeHashTable();
 }
@@ -2423,22 +2427,22 @@ TEST_F(LegalCaseTrackerTest, HashTable_IsFull_PartiallyFilledTest) {
 TEST_F(LegalCaseTrackerTest, HashTable_IsFull_AlmostFullTest) {
     // Initialize hash table
     initializeHashTable();
-
+    
     // Fill all slots except the last one
     for (int i = 0; i < TABLE_SIZE - 1; i++) {
         hashTableProbing[i] = 1000 + i;
     }
     // Last slot (index TABLE_SIZE-1) should be -1
-
+    
     // Verify setup
     EXPECT_NE(hashTableProbing[0], -1);
     EXPECT_EQ(hashTableProbing[TABLE_SIZE - 1], -1);
-
+    
     // Hash table should not be full - loop should find -1 at last index
     bool result = isHashTableFull();
-
+    
     EXPECT_FALSE(result); // Should return false when one slot is empty
-
+    
     // Reset hash table for other tests
     initializeHashTable();
 }
@@ -2451,5 +2455,3 @@ int main(int argc, char** argv) {
     return 0;
 #endif
 }
-
-

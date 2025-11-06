@@ -35,6 +35,7 @@ void clearScreen() {
 	system("clear");
 #endif
 }
+
 /**
  * @brief Gets user input as an integer value.
  *
@@ -53,13 +54,13 @@ int getInput()
 		// Clear stdin buffer - handle EOF case to prevent infinite recursion
 		int c;
 		while ((c = fgetc(stdin)) != '\n' && c != EOF);
-
+		
 		// If EOF (end of file) during testing, return exit option to prevent infinite loop
 		if (feof(stdin)) {
 
 		}
-
-		return getInput();
+		
+		return getInput(); 
 	}
 
 	return choice;
@@ -95,7 +96,7 @@ void initializeSparseMatrix() {
 	for (int year = 0; year < MAX_YEARS; year++) {
 		for (int month = 0; month < MAX_MONTHS; month++) {
 			for (int day = 0; day < MAX_DAYS; day++) {
-				sparseMatrix[year][month][day] = 0;
+				sparseMatrix[year][month][day] = 0; 
 			}
 		}
 	}
@@ -115,11 +116,11 @@ void findNextAvailableDate(int* day, int* month, int* year) {
 	for (int y = 0; y < MAX_YEARS; y++) {
 		for (int m = 0; m < MAX_MONTHS; m++) {
 			for (int d = 0; d < MAX_DAYS; d++) {
-				if (sparseMatrix[y][m][d] == 0 && isValidDate(d + 1, m + 1, 2024 + y)) {
-					sparseMatrix[y][m][d] = 1;
-					*day = d + 1;
-					*month = m + 1;
-					*year = 2024 + y;
+				if (sparseMatrix[y][m][d] == 0 && isValidDate(d + 1, m + 1, 2024 + y)) { 
+					sparseMatrix[y][m][d] = 1;   
+					*day = d + 1;        
+					*month = m + 1;  
+					*year = 2024 + y;    
 					return;
 				}
 			}
@@ -213,7 +214,7 @@ bool caseTracking()
 			break;
 		case 4:
 			currentCases();		break;
-
+			
 		case 5:
 			caseDates();
 			break;
@@ -221,10 +222,10 @@ bool caseTracking()
 			displayPlaintiffs();
 			break;
 		case 7:
-
-
-		case 8:
-
+		
+		     
+		case 8:		
+		
 		case 9:
 			sortByID();
 			break;
@@ -348,7 +349,7 @@ bool doubleHashing(int caseID) {
 	hashTableProbing[(index + i * stepSize) % TABLE_SIZE] = caseID;
 	printf("Case ID:  %d ----- Inserted at Index: %d (double hashing)\n", caseID, (index + i * stepSize) % TABLE_SIZE);  // Debug output
 	return true;
-}bool isHashTableFull() { for (int i = 0; i < TABLE_SIZE; i++) { if (hashTableProbing[i] == -1) { return false; } }	return true; }
+}bool isHashTableFull() {	for (int i = 0; i < TABLE_SIZE; i++) {		if (hashTableProbing[i] == -1) {			return false;}}	return true; }
 
 
 
@@ -362,15 +363,15 @@ bool doubleHashing(int caseID) {
  * @return `false` if there is at least one empty slot, otherwise `true`.
  */
 
- /**
-  * @brief Adds a new legal case to the system.
-  *
-  * This function prompts the user to input details for a new case such as the title,
-  * plaintiff, defendant, and case type. The user also selects a collision resolution
-  * strategy to add the case ID to the hash table. The case is then saved to a file.
-  *
-  * @return `true` if the case is successfully added.
-  */
+/**
+ * @brief Adds a new legal case to the system.
+ *
+ * This function prompts the user to input details for a new case such as the title,
+ * plaintiff, defendant, and case type. The user also selects a collision resolution
+ * strategy to add the case ID to the hash table. The case is then saved to a file.
+ *
+ * @return `true` if the case is successfully added.
+ */
 bool addCase() {
 	clearScreen();
 	FILE* file = fopen(FILE_NAME, "ab");
@@ -437,24 +438,23 @@ bool addCase() {
 		scanf(" %[^\n]%*c", newCase.date);
 
 		if (isValidDate(atoi(newCase.date), atoi(newCase.date + 3), atoi(newCase.date + 6))) {
-			break;
-		}
-
+			break;}
+		
 		else {
 			printf("Invalid date format! Please enter the date in dd/mm/yyyy format.\n");
 		}
 	}
 
 	int day, month, year;
-	findNextAvailableDate(&day, &month, &year);
-	snprintf(newCase.scheduled, sizeof(newCase.scheduled), "%02d/%02d/%d", day, month, year);
+    findNextAvailableDate(&day, &month, &year);
+    snprintf(newCase.scheduled, sizeof(newCase.scheduled), "%02d/%02d/%d", day, month, year);
 
-	fwrite(&newCase, sizeof(LegalCase), 1, file);
-	fclose(file);
+    fwrite(&newCase, sizeof(LegalCase), 1, file);
+    fclose(file);
 
 	insertIntoHashTable(newCase);
 
-	printf("\nScheduled Hearing Date: %s\n", newCase.scheduled);
+    printf("\nScheduled Hearing Date: %s\n", newCase.scheduled);
 
 #ifndef UNIT_TESTING
 	printf("Please press any key to return to the Case Tracking Menu...");
@@ -474,7 +474,7 @@ DeletedCasesStack deletedCasesStack = { -1 };
  * @param deletedCase The case that was deleted.
  */
 void pushDeletedCase(LegalCase deletedCase) {
-	if (deletedCasesStack.top < STACK_SIZE - 1) {
+	if (deletedCasesStack.top < STACK_SIZE - 1) { 
 		deletedCasesStack.cases[++deletedCasesStack.top] = deletedCase;
 	}
 }
@@ -514,7 +514,7 @@ bool deleteCase() {
 	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
 		if (currentCase.caseID == id) {
 			found = true;
-			pushDeletedCase(currentCase);
+			pushDeletedCase(currentCase); 
 			printf("Case ID %d deleted successfully.\n", id);
 #ifndef UNIT_TESTING
 			printf("Please press any key to return to Case Tracking Menu...");
@@ -556,9 +556,9 @@ bool deleteCase() {
 bool undoDeleteCase() {
 
 	LegalCase lastDeletedCase = popDeletedCase();
-	FILE* file = fopen(FILE_NAME, "ab");
+	FILE* file = fopen(FILE_NAME, "ab"); 
 
-	fwrite(&lastDeletedCase, sizeof(LegalCase), 1, file);
+	fwrite(&lastDeletedCase, sizeof(LegalCase), 1, file); 
 	fclose(file);
 	printf("Undo successful for Case ID %d.\n", lastDeletedCase.caseID);
 
@@ -586,9 +586,8 @@ bool incorrectDeletionCase() {
 	scanf(" %c", &confirmation);
 
 	if (confirmation == 'y' || confirmation == 'Y') {
-		return undoDeleteCase();
-	}
-
+		return undoDeleteCase();}
+	
 	else {
 		printf("Undo operation cancelled.\n");
 		return false;
@@ -629,8 +628,8 @@ bool appendNode(CaseNode** head, LegalCase data) {
 	}
 	else {
 		CaseNode* temp = *head;
-		while (temp->next != NULL) { temp = temp->next; }
-
+		while (temp->next != NULL) {		temp = temp->next;}
+		
 		temp->next = newNode;
 		newNode->prev = temp;
 	}
@@ -686,17 +685,17 @@ bool printCase(CaseNode* node) {
  */
 bool currentCases() {
 	clearScreen();
-	FILE* file = fopen(FILE_NAME, "rb");
+	FILE* file = fopen(FILE_NAME, "rb"); 
 
 	LegalCase currentCase;
-	CaseNode* head = NULL;
-	CaseNode* currentNode = NULL;
+	CaseNode* head = NULL;  
+	CaseNode* currentNode = NULL;  
 	int caseCount = 0;
 
 	printf("\n===== Current Cases =====\n");
 
 	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
-		if (!isDeleted(currentCase.caseID)) {
+		if (!isDeleted(currentCase.caseID)) { 
 			appendNode(&head, currentCase);
 			caseCount++;
 		}
@@ -721,14 +720,13 @@ bool currentCases() {
 		scanf(" %c", &choice);
 
 		if (choice == 'P' || choice == 'p') {
-			if (currentNode->prev != NULL) {
-				currentNode = currentNode->prev;
-
+			if (currentNode->prev != NULL) {	currentNode = currentNode->prev; 
+				
 			}
 		}
 		else if (choice == 'N' || choice == 'n') {
 			if (currentNode->next != NULL) {
-				currentNode = currentNode->next;
+				currentNode = currentNode->next;  
 			}
 		}
 		else if (choice == 'Q' || choice == 'q') {
@@ -793,6 +791,7 @@ int heapify(LegalCase arr[], int n, int i) {
 	}
 	return 1;
 }
+
 /**
  * @brief Sorts an array of legal cases by scheduled hearing date using heap sort.
  *
@@ -884,7 +883,7 @@ BPlusTreeNode* createNodeBP(bool isLeaf) {
  */
 void insertInNode(BPlusTreeNode* node, int key, LegalCase* newCase) {
 	int i = node->numKeys - 1;
-	while (i >= 0 && node->keys[i] > key) { node->keys[i + 1] = node->keys[i];		node->cases[i + 1] = node->cases[i];		i--; }
+	while (i >= 0 && node->keys[i] > key) {		node->keys[i + 1] = node->keys[i];		node->cases[i + 1] = node->cases[i];		i--;}
 	node->keys[i + 1] = key;
 	node->cases[i + 1] = newCase;
 	node->numKeys++;
@@ -907,7 +906,7 @@ void insert(BPlusTree* tree, int key, LegalCase* newCase) {
 	}
 	else {
 		BPlusTreeNode* current = tree->root;
-		while (!current->isLeaf) { int i;for (i = 0; i < current->numKeys; i++) { if (key < current->keys[i]) { break; } }current = current->children[i]; }
+		while (!current->isLeaf) {int i;for (i = 0; i < current->numKeys; i++) {if (key < current->keys[i]) {break;}}current = current->children[i];}
 
 		insertInNode(current, key, newCase);
 	}
@@ -951,7 +950,7 @@ bool printSortedCases(BPlusTreeNode* node) {
  */
 bool sortByID() {
 	clearScreen();
-	FILE* file = fopen(FILE_NAME, "rb");
+	FILE* file = fopen(FILE_NAME, "rb"); 
 
 	LegalCase currentCase;
 	BPlusTree tree = { NULL };  // B+ Tree
@@ -965,7 +964,7 @@ bool sortByID() {
 		insert(&tree, currentCase.caseID, newCase);
 		caseCount++;
 	}
-	printSortedCases(tree.root);
+		printSortedCases(tree.root);
 
 	fclose(file);
 #ifndef UNIT_TESTING
@@ -1025,8 +1024,8 @@ struct Node* createNode(CaseType caseType) {
 struct Graph* createGraph(int vertices) {
 	struct Graph* graph = (struct Graph*)malloc(sizeof(struct Graph));
 	graph->numVertices = vertices;
-	graph->adjLists = (struct Node**)malloc(vertices * sizeof(struct Node*));
-	graph->visited = (int*)malloc(vertices * sizeof(int));
+	graph->adjLists = (struct Node**)malloc(vertices * sizeof(struct Node*)); 
+	graph->visited = (int*)malloc(vertices * sizeof(int)); 
 
 	for (int i = 0; i < vertices; i++) {
 		graph->adjLists[i] = NULL;
@@ -1175,11 +1174,12 @@ int isEmpty(struct Queue* q) {
  * @param value The value to be added to the queue.
  */
 void enqueue(struct Queue* q, int value) {
-	if (q->front == -1)
-		q->front = 0;
-	q->rear++;
-	q->items[q->rear] = value;
+		if (q->front == -1)
+			q->front = 0;
+		q->rear++;
+		q->items[q->rear] = value;
 }
+
 /**
  * @brief Removes and returns the front element from the queue.
  *
@@ -1191,11 +1191,11 @@ void enqueue(struct Queue* q, int value) {
  */
 int dequeue(struct Queue* q) {
 	int item;
-	item = q->items[q->front];
-	q->front++;
-	if (q->front > q->rear) {
-		q->front = q->rear = -1;
-	}
+		item = q->items[q->front];
+		q->front++;
+		if (q->front > q->rear) {
+			q->front = q->rear = -1;
+		}
 	return item;
 }
 
@@ -1283,9 +1283,9 @@ bool casesThatMayAriseMenu() {
 	addEdge(0, 1);
 	addEdge(0, 2);
 	addEdge(0, 3);
-	addEdge(4, 5);
-	addEdge(4, 6);
-	addEdge(4, 7);
+	addEdge(4, 5);  
+	addEdge(4, 6);  
+	addEdge(4, 7);  
 	addEdge(8, 9);
 	addEdge(8, 10);
 	addEdge(8, 11);
@@ -1332,11 +1332,11 @@ bool casesThatMayAriseMenu() {
 	caseChoice = getInput();
 
 	if (caseChoice >= 0 && caseChoice < 12) {
-		printf("Selected Case Type: %s\n\n", CaseTypeSCC[caseChoice * 4 - 4].name);
+		printf("Selected Case Type: %s\n\n", CaseTypeSCC[caseChoice*4 -4].name);
 
-		for (int i = caseChoice * 4 - 3; i < MAX; i++) {
-			if (disc[i] / MAX == disc[caseChoice] / MAX && i != caseChoice * 4 - 4) {
-
+		for (int i = caseChoice*4 -3; i < MAX; i++) {
+			if (disc[i] / MAX == disc[caseChoice] / MAX && i != caseChoice*4 -4) {
+				
 				if (i % 4 == 0)
 				{
 					break;
@@ -1344,8 +1344,7 @@ bool casesThatMayAriseMenu() {
 				printf("- %s\n", CaseTypeSCC[i].name);
 			}
 		}
-	}
-	else { printf("Invalid choice.\n"); }
+	}else {printf("Invalid choice.\n");}
 #ifndef UNIT_TESTING
 	printf("\n\nPlease press any key to return to the Case Tracking Menu...");
 	WAIT_FOR_KEY();
@@ -1367,10 +1366,10 @@ bool casesThatMayAriseMenu() {
 bool createDocument()
 {
 	clearScreen();
-	FILE* file = fopen(FILE_NAME, "rb");
+	FILE* file = fopen(FILE_NAME, "rb"); 
 
 	LegalCase currentCase;
-	CaseNode* head = NULL;
+	CaseNode* head = NULL; 
 	CaseNode* currentNode = NULL;
 	int caseCount = 0;
 
@@ -1382,7 +1381,7 @@ bool createDocument()
 	currentNode = head;
 	printf("\n===== Current Cases =====\n");
 	while (currentNode != NULL) {
-		printCase(currentNode);
+		printCase(currentNode); 
 		currentNode = currentNode->next;
 	}
 
@@ -1390,7 +1389,7 @@ bool createDocument()
 	printf("Enter Case ID to create a document for: ");
 	scanf("%d", &id);
 
-	rewind(file);
+	rewind(file); 
 	LegalCase selectedCase;
 	bool found = false;
 
@@ -1482,8 +1481,7 @@ bool documents()
 		printf("\nEnter your choice: ");
 		choice = getInput();
 
-		switch (choice) {
-		case 1:allDocuments();break;case 2:searchingWithCaseTitle();break;case 3:searchByID();break;
+		switch (choice) {case 1:allDocuments();break;case 2:searchingWithCaseTitle();break;case 3:searchByID();break;
 		case 4:
 			printf("Exiting...\n");
 			break;
@@ -1528,6 +1526,7 @@ bool allDocuments()
 #endif
 	return true;
 }
+
 /**
  * @brief Computes the Longest Prefix Suffix (LPS) array for KMP pattern matching.
  *
@@ -1544,7 +1543,7 @@ int computeLPSArray(const char* pattern, int M, int* lps) {
 	if (M == 0 || lps == NULL) {
 		return 1;
 	}
-
+	
 	int len = 0;
 	lps[0] = 0;
 	int i = 1;
@@ -1581,25 +1580,25 @@ int computeLPSArray(const char* pattern, int M, int* lps) {
 bool KMPSearch(const char* pattern, const char* text) {
 	int M = strlen(pattern);
 	int N = strlen(text);
-
+	
 	// Handle empty pattern case - empty pattern matches any string
 	if (M == 0) {
 		return true;
 	}
-
+	
 	int* lps = (int*)malloc(M * sizeof(int));
 	if (lps == NULL) {
 		// LCOV_EXCL_START - Memory allocation failure is extremely difficult to test
 		// This is a defensive check that would require system-level memory exhaustion
 		// or specialized memory allocation mocking frameworks to test reliably
-
+		
 		// LCOV_EXCL_STOP
 	}
 
 	computeLPSArray(pattern, M, lps);
 
-	int i = 0;
-	int j = 0;
+	int i = 0;  
+	int j = 0; 
 
 	while (i < N) {
 		if (pattern[j] == text[i]) {
@@ -1608,18 +1607,14 @@ bool KMPSearch(const char* pattern, const char* text) {
 		}
 
 		if (j == M) {
-			free(lps);
-			return true;
-		}
-
-		else if (i < N && pattern[j] != text[i]) {
-			if (j != 0) { j = lps[j - 1]; }
-			else {
-				i++;
-
-
-
-
+			free(lps); 
+			return true; }
+		
+		else if (i < N && pattern[j] != text[i]) {if (j != 0) {j = lps[j - 1];}else {i++;
+			
+				
+			
+			
 			}
 		}
 	}free(lps);return false;
@@ -1655,8 +1650,8 @@ bool searchingWithCaseTitle() {
 			char* title = strstr(line, ": ") + 2;
 			if (KMPSearch(searchTitle, title)) {
 
-				printf("%s", line);
-				for (int i = 0; i < 6; i++) {
+				printf("%s", line); 
+				for (int i = 0; i < 6; i++) { 
 					fgets(line, sizeof(line), file);
 					printf("%s", line);
 				}
@@ -1722,7 +1717,7 @@ LegalCase* searchInHashTable(int caseID) {
 
 	while (entry != NULL) {
 		if (entry->caseID == caseID) {
-			return &entry->caseData;
+			return &entry->caseData; 
 		}
 		entry = entry->next;
 	}
@@ -2064,7 +2059,7 @@ HuffmanCode huffmanCodes[] = {
  */
 void generateHuffmanCodes(char* str, int size) {
 	for (int i = 0; i < size; ++i) {
-		sprintf(huffmanCodes[(unsigned char)str[i]].code, "110%d", i % 2);
+		sprintf(huffmanCodes[(unsigned char)str[i]].code, "110%d", i % 2); 
 	}
 }
 
@@ -2084,7 +2079,7 @@ int huffmanCodesSize = sizeof(huffmanCodes) / sizeof(huffmanCodes[0]);
  * @param encodedPassword A pointer to the output string where the encoded password will be stored.
  */
 void encodePassword(const char* password, char* encodedPassword) {
-	encodedPassword[0] = '\0';
+	encodedPassword[0] = '\0';  
 	for (int i = 0; i < strlen(password); ++i) {
 		for (int j = 0; j < huffmanCodesSize; ++j) {
 			if (password[i] == huffmanCodes[j].character) {
@@ -2117,7 +2112,7 @@ bool registerUser() {
 
 	FILE* fp = fopen("user_data.huff", "ab");
 
-	fprintf(fp, "%s:%s\n", username, encodedPassword);
+	fprintf(fp, "%s:%s\n", username, encodedPassword);  
 	fclose(fp);
 
 	printf("User registered successfully!\n");
@@ -2166,19 +2161,17 @@ bool loginUser() {
 		printf("Please press any key to return to the  Menu...");
 		WAIT_FOR_KEY();
 #endif
-		return true;;
-	}
-
+		return true;;  }
+	
 	else {
 		printf("Login failed!\n");
 #ifndef UNIT_TESTING
 		printf("\n\nPlease press any key to return to the User Authentication Menu...");
 		WAIT_FOR_KEY();
 #endif
-		return false;
-	}return true;
-
-
+		return false; }return true;
+	
+	
 
 }
 
@@ -2203,9 +2196,8 @@ bool mainEntry() {
 		printf("\nEnter your choice: ");
 		choice = getInput();
 
-		switch (choice) {
-		case 1:registerUser();break;case 2:if (loginUser()) { mainMenu(); }break;
-
+		switch (choice) {case 1:registerUser();break;case 2:if (loginUser()) {mainMenu();}break;
+	
 		case 3:
 			printf("Exiting...\n");
 			break;
@@ -2213,7 +2205,7 @@ bool mainEntry() {
 			// Invalid choice - silently ignore in both test and normal modes
 			break;
 		}
-	} while (choice != 3);
+	} while (choice != 3);  
 
 	return true;
 }
@@ -2317,7 +2309,7 @@ bool displayPlaintiffs() {
 	PlaintiffNode* head = NULL;
 
 	while (fread(&currentCase, sizeof(LegalCase), 1, file)) {
-		if (strlen(currentCase.plaintiff) > 0) {
+		if (strlen(currentCase.plaintiff) > 0) {  
 			addPlaintiffNode(&head, currentCase);
 		}
 	}
@@ -2325,12 +2317,12 @@ bool displayPlaintiffs() {
 
 	PlaintiffNode* current = head;
 	PlaintiffNode* prev = NULL;
-	PlaintiffNode* next = NULL;
+	PlaintiffNode* next = NULL; 
 
 	char choice;
 	while (1) {
 		clearScreen();
-		printPlaintiff(current);
+		printPlaintiff(current);  
 
 		printf("Options:\n");
 		if (XOR(prev, current->both) != NULL) {
@@ -2354,9 +2346,8 @@ bool displayPlaintiffs() {
 			next = prev;
 		}
 		else if (choice == 'Q' || choice == 'q') {
-			break;
-		}
-
+			break;}
+		
 		else {
 			// Invalid choice - silently ignore in both test and normal modes
 		}

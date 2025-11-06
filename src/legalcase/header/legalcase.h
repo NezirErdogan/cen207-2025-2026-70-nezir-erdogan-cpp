@@ -25,6 +25,7 @@
 #define MAX_ATTEMPTS 1000
 
 
+
 typedef struct LegalCase {
     int caseID;
     char caseTitle[100];
@@ -130,6 +131,7 @@ typedef enum {
 } CaseType;
 
 
+
 void clearScreen();
 
 int getInput();
@@ -197,6 +199,7 @@ void insert(BPlusTree* tree, int key, LegalCase* newCase);
 bool printSortedCases(BPlusTreeNode* node);
 
 bool sortByID();
+
 // Forward declarations for graph structures
 struct Node;
 struct Graph;
@@ -293,5 +296,7 @@ struct MinHeap* createMinHeap(unsigned capacity);
 struct MinHeapNode* extractMin(struct MinHeap* minHeap);
 
 struct MinHeapNode* newNode(char data, unsigned freq);
+
+
 
 #endif // LEGALCASE_H
