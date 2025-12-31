@@ -35,7 +35,7 @@ target_link_libraries(${EXENAME} PRIVATE utility gtest gtest_main)
 target_compile_definitions(${EXENAME} PRIVATE UNIT_TESTING)
 
 # Register the test with CTest
-add_test(NAME ${EXENAME} COMMAND ${EXENAME})
+# add_test(NAME ${EXENAME} COMMAND ${EXENAME})  # Commented out - using gtest_discover_tests instead
 
 install(TARGETS ${EXENAME}
         LIBRARY DESTINATION lib
