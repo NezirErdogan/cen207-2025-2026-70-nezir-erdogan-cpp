@@ -27,12 +27,19 @@ int caseCount = 0;
  *
  * This function clears the console screen based on the operating system.
  * It uses `cls` for Windows and `clear` for other systems.
+ * In unit testing mode, this function does nothing to avoid TERM variable issues.
  */
 void clearScreen() {
-#ifdef _WIN32
+#ifdef UNIT_TESTING
+	// Skip screen clearing during unit tests to avoid TERM variable issues
+	return;
+#elif defined(_WIN32)
 	system("cls");
 #else
-	system("clear");
+	// Only clear if TERM is set (avoid errors in CI environments)
+	if (getenv("TERM") != NULL) {
+		system("clear");
+	}
 #endif
 }
 
