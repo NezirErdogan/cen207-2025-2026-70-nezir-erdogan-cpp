@@ -617,8 +617,38 @@ jobs:
             tar -czvf release/${{ matrix.config.artifact }}_bin_release.tar.gz -C build/build/Release .
             tar -czvf release/${{ matrix.config.artifact }}_bin_debug.tar.gz -C build/build/Debug .
             tar -czvf release/${{ matrix.config.artifact }}_dxy.tar.gz -C docs/coveragereport .
-            tar -czvf release/${{ matrix.config.artifact }}_tst.tar.gz -C docs/coverxygen .
-            tar -czvf release/${{ matrix.config.artifact }}_doc.tar.gz -C docs/doxygen .
+            if [ -d "docs/coverxygenlibwin" ] || [ -d "docs/coverxygentestwin" ]; then
+              mkdir -p docs/coverxygen_temp
+              [ -d "docs/coverxygenlibwin" ] && cp -r docs/coverxygenlibwin/* docs/coverxygen_temp/ || true
+              [ -d "docs/coverxygentestwin" ] && cp -r docs/coverxygentestwin/* docs/coverxygen_temp/ || true
+              tar -czvf release/${{ matrix.config.artifact }}_tst.tar.gz -C docs/coverxygen_temp .
+              rm -rf docs/coverxygen_temp
+            elif [ -d "docs/coverxygenliblinux" ] || [ -d "docs/coverxygentestlinux" ]; then
+              mkdir -p docs/coverxygen_temp
+              [ -d "docs/coverxygenliblinux" ] && cp -r docs/coverxygenliblinux/* docs/coverxygen_temp/ || true
+              [ -d "docs/coverxygentestlinux" ] && cp -r docs/coverxygentestlinux/* docs/coverxygen_temp/ || true
+              tar -czvf release/${{ matrix.config.artifact }}_tst.tar.gz -C docs/coverxygen_temp .
+              rm -rf docs/coverxygen_temp
+            else
+              echo "Warning: No coverxygen directories found, skipping tst.tar.gz"
+              touch release/${{ matrix.config.artifact }}_tst.tar.gz
+            fi
+            if [ -d "docs/doxygenlibwin" ] || [ -d "docs/doxygentestwin" ]; then
+              mkdir -p docs/doxygen_temp
+              [ -d "docs/doxygenlibwin" ] && cp -r docs/doxygenlibwin/* docs/doxygen_temp/ || true
+              [ -d "docs/doxygentestwin" ] && cp -r docs/doxygentestwin/* docs/doxygen_temp/ || true
+              tar -czvf release/${{ matrix.config.artifact }}_doc.tar.gz -C docs/doxygen_temp .
+              rm -rf docs/doxygen_temp
+            elif [ -d "docs/doxygenliblinux" ] || [ -d "docs/doxygentestlinux" ]; then
+              mkdir -p docs/doxygen_temp
+              [ -d "docs/doxygenliblinux" ] && cp -r docs/doxygenliblinux/* docs/doxygen_temp/ || true
+              [ -d "docs/doxygentestlinux" ] && cp -r docs/doxygentestlinux/* docs/doxygen_temp/ || true
+              tar -czvf release/${{ matrix.config.artifact }}_doc.tar.gz -C docs/doxygen_temp .
+              rm -rf docs/doxygen_temp
+            else
+              echo "Warning: No doxygen directories found, skipping doc.tar.gz"
+              touch release/${{ matrix.config.artifact }}_doc.tar.gz
+            fi
         # -------------------------------------------------------
   
       - name: Create Web Site Artifact
