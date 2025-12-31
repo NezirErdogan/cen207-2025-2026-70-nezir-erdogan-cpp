@@ -1,14 +1,19 @@
+/** @file
+ * @brief Include statements for the Legal Case Tracker library implementation.
+ */
+
+/** @brief Main legal case header file providing all case management functionality. */
 #include "../header/legalcase.h"
-#include <iostream>
-#include <stack>
-#include <string>
-#include <sstream>
-#include <stdexcept>
-#include <stdlib.h>
-#include <time.h>
-#include <ctype.h>
-#include <stdio.h>
-#include <stdbool.h>
+#include <iostream>                            /**< Standard input/output stream library */
+#include <stack>                               /**< Standard stack container library */
+#include <string>                              /**< Standard string library */
+#include <sstream>                             /**< Standard string stream library */
+#include <stdexcept>                           /**< Standard exception handling library */
+#include <stdlib.h>                            /**< Standard library for general utilities */
+#include <time.h>                              /**< Standard library for time and date functions */
+#include <ctype.h>                             /**< Standard library for character classification */
+#include <stdio.h>                             /**< Standard input/output library */
+#include <stdbool.h>                            /**< Standard library for boolean type definitions */
 
 /**
  * @def GETCHAR_IF_NOT_TESTING

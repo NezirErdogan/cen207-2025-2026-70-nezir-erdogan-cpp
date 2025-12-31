@@ -714,7 +714,14 @@ jobs:
 
       - name: Get Commit Summary
         id: commit_summary
-        run: echo "summary=$(git log --format=%B -n 1 ${{ github.sha }})" >> $GITHUB_OUTPUT
+        run: |
+          COMMIT_MSG=$(git log --format=%B -n 1 ${{ github.sha }})
+          # Use multiline delimiter syntax for GITHUB_OUTPUT to handle special characters
+          {
+            echo "summary<<EOF"
+            echo "$COMMIT_MSG"
+            echo "EOF"
+          } >> $GITHUB_OUTPUT
 
       - name: Create Release
         if: startsWith(github.ref, 'refs/tags/')
