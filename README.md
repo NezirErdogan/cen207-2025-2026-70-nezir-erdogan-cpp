@@ -1,157 +1,126 @@
-# Legalcase Project Library Generation and Testing Template
+# Legal Case Tracker
 
-## Overview
+## Project Description
 
-This project provides a suite of modules aimed to show how Cmake used with Ctest. Also combines doxygen documentation and test coverage reports
+This project is a comprehensive Legal Case Management System developed as part of a Data Structures course. It provides functionality for tracking, managing, and organizing legal cases using various data structures including linked lists, hash tables, trees, graphs, and more. The system allows users to add, delete, search, and organize legal cases with features such as case scheduling, document management, and case relationship analysis.
 
-## Requirements
+## Features
+
+The application includes the following key modules and functionality:
+
+- **Case Management**: Add, delete, update, and search legal cases
+- **Data Structures**: Implementation of double-linked lists, XOR linked lists, hash tables, B+ trees, stacks, queues, heaps, and graphs
+- **Case Scheduling**: Sparse matrix-based date management for case scheduling
+- **Document Management**: Create and search legal documents
+- **Case Relationships**: Graph-based analysis of related cases using BFS and DFS algorithms
+- **User Authentication**: Secure user registration and login with Huffman encoding
+- **Search Functionality**: KMP algorithm for pattern matching in case titles
+- **Sorting**: Heap sort for organizing cases by date
+
+## Installation
+
+### Required Tools
 
 - CMake >= 3.12
 - C++ Standard >= 11
 - GoogleTest (for testing modules)
-- Visual Studio Communit Edition for Windows Generator
-- Ninja for WSL/Linux
+- Doxygen (for documentation generation)
+- OpenCppCoverage (for code coverage on Windows)
+- ReportGenerator (for coverage reports)
+- Visual Studio Community Edition (for Windows development)
+- Ninja (for WSL/Linux builds)
 
-## Setup Development Environment
+### Windows Installation
 
-### Step-1 (Run on Windows, Can Effect on WSL)
+1. **Configure Pre-commit Hooks**: Run `1-configure-pre-commit.bat` to set up git hooks that check README.md, .gitignore, and Doxygen files, and format code with astyle.
 
-Run 1-configure-pre-commit.bat file to copy 1-pre-commit script to .git/hooks that checkes. README.md, gitignore and doxygenfiles. Also format code with astyle tool
+2. **Create .gitignore**: If missing, run `2-create-git-ignore.bat` to create a .gitignore file.
 
-### Step-2 (Run on Windows, Can Effect on WSL)
+3. **Install Package Managers**: Run `3-install-package-manager.bat` to install Chocolatey and Scoop package managers.
 
-If gitignore missing then you can create gitignore with 2-create-git-ignore.bat file run this file.
+4. **Install Windows Environment**: Run `4-install-windows-environment.bat` to install required applications including CMake, Doxygen, and other dependencies.
 
-### Step-3 (Only Windows)
+### WSL Installation
 
-Install package managers that we will use to install applications. Run 3-install-package-manager.bat to install choco and scoop package managers
+1. Open PowerShell as administrator and enter WSL.
 
-### Step-4 (Only Windows)
+2. Navigate to the project folder and run `4-install-wsl-environment.sh` to set up the WSL environment.
 
-Run 4-install-windows-enviroment.bat to install required applications. 
+## Usage
 
-### Step-5 (Only WSL)
+### Configuration Scripts
 
-Open powershell as admin and enter WSL then goto project folder and run 4-install-wsl-environment.sh to setup WSL environment
+- **1-configure-pre-commit.bat**: Configures git pre-commit hooks for code formatting and validation.
 
+- **3-install-package-manager.bat**: Installs Chocolatey and Scoop package managers on Windows.
 
+- **4-install-windows-environment.bat**: Installs all required development tools and dependencies on Windows.
 
-## Generate Development Environment
+### Build Scripts
 
-You can run 9-clean-configure-app-windows.bat to generate Visual Studio Communit Edition Project of this file. Or You can use Cmake project development with Visual Studio Community Edition
+- **7-build-app-windows.bat**: Builds the application, runs tests, generates documentation, and creates coverage reports on Windows. This script performs a complete build cycle including:
+  - Project cleanup
+  - Doxygen documentation generation
+  - Visual Studio project configuration
+  - Debug and Release builds
+  - Test execution
+  - Code coverage analysis
+  - Report generation
+  - Output packaging
 
+- **7-build-app-linux.sh**: Similar functionality for WSL/Linux environments.
 
+- **8-build-test-windows.bat**: Runs unit tests and generates test coverage reports on Windows.
 
-## Build, Test and Package Application on Windows
+### Development Scripts
 
-Run 7-build-app-windows.bat to build, test and generate packed binaries for your application on windows.
+- **9-clean-configure-app-windows.bat**: Cleans previous build outputs and generates a fresh Visual Studio Community Edition project.
 
+- **9-clean-project.bat**: Removes all build artifacts and generated files to start with a clean project state.
 
+## Dependencies
 
-Also you can run 7-build-doc-windows.bat to only generate documentation and 8-build-test-windows.bat to only test application. 
+The project requires the following dependencies:
 
-## Build, Test and Package Application on WSL
+- **CMake**: Build system configuration (>= 3.12)
+- **GoogleTest**: Unit testing framework
+- **Doxygen**: Documentation generation tool
+- **OpenCppCoverage**: Code coverage tool for Windows
+- **ReportGenerator**: Coverage report generation tool
+- **Visual Studio Community Edition**: IDE and compiler for Windows
+- **Ninja**: Build system for Linux/WSL
+- **astyle**: Code formatting tool
 
-Run 7-build-app-linux.sh to build, test and generate packed binaries for your application on WSL environment.
+## Testing
 
+The project includes comprehensive unit tests using GoogleTest. Tests can be run using:
 
+- **8-build-test-windows.bat**: Executes all unit tests and generates coverage reports on Windows
+- **7-build-app-windows.bat**: Includes test execution as part of the full build process
 
-## Clean Project
+Test coverage reports are automatically generated and include:
+- Line coverage metrics
+- Branch coverage metrics
+- Method coverage metrics
 
-You can run 9-clean-project.bat to clean project outputs. 
+Coverage reports are available in HTML format in the `docs/coveragereportlibwin/` and `docs/coveragereporttestwin/` directories.
 
+## Support
 
+For help and troubleshooting:
 
-## Supported Platforms
+- Check the build script logs in the project root directory
+- Review workflow logs in `.github/workflows/` for CI/CD issues
+- Examine test result files: `testResults_windows.html` and `testResults_windows.xml`
+- Check Doxygen documentation in `docs/doxygenlibwin/` and `docs/doxygentestwin/`
+- Review coverage reports in `docs/coveragereportlibwin/` and `docs/coveragereporttestwin/`
 
-![Ubuntu badge](assets/badge-ubuntu.svg)
+## Contact
 
-![macOS badge](assets/badge-macos.svg)
+**Project Owner**: Nezir Erdoğan
 
-![Windows badge](assets/badge-windows.svg)
+**Course Repository**: This project is part of the Data Structures course (CEN207) template repository.
 
-### Test Coverage Ratios
+## Acknowledgments
 
-> **Note** : There is a known bug on doxygen following badges are in different folder but has same name for this reason in doxygen html report use same image for all content [Images with same name overwrite each other in output directory · Issue #8362 · doxygen/doxygen · GitHub](https://github.com/doxygen/doxygen/issues/8362). README.md and WebPage show correct badges.
-
-| Coverage Type | Windows OS                                                             | Linux OS (WSL-Ubuntu 20.04)                                              |
-| ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Line Based    | ![Line Coverage](assets/codecoveragelibwin/badge_linecoverage.svg)     | ![Line Coverage](assets/codecoverageliblinux/badge_linecoverage.svg)     |
-| Branch Based  | ![Branch Coverage](assets/codecoveragelibwin/badge_branchcoverage.svg) | ![Branch Coverage](assets/codecoverageliblinux/badge_branchcoverage.svg) |
-| Method Based  | ![Method Coverage](assets/codecoveragelibwin/badge_methodcoverage.svg) | ![Method Coverage](assets/codecoverageliblinux/badge_methodcoverage.svg) |
-
-### Documentation Coverage Ratios
-
-|                    | Windows OS                                                        | Linux OS (WSL-Ubuntu 20.04)                                         |
-| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Coverage Ratio** | ![Line Coverage](assets/doccoveragelibwin/badge_linecoverage.svg) | ![Line Coverage](assets/doccoverageliblinux/badge_linecoverage.svg) |
-
-
-
-#### Install Test Results to HTML Converter
-
-We are using [GitHub - inorton/junit2html: Turn Junit XML reports into self contained HTML reports](https://github.com/inorton/junit2html) to convert junit xml formatted test results to HTML page for reporting also we store logs during test. Use following commands to install this module with pip
-
-```bash
-pip install junit2html
-```
-
-### Github Actions
-
-This project also compiled and tested with Github Actions. If there is a missing setup or problem follow github action script for both Windows and WSL under
-
-`.github/workflows/cpp.yml`
-
-Github actions take too much time more than 1 hour take to complete build for Windows, MacOS and Linux. Also its paid operation for this reason we use offline batch scripts easy to use. 
-
-### Build App on Windows
-
-We have already configured script for build operations. `7-build-app-windows.bat` have complete all required tasks and copy outputs to release folder.  
-
-**Operation Completed in 11-15 minutes.**
-
-- Clean project outputs
-
-- Create required folders
-
-- Run doxygen for documentation
-
-- Run coverxygen for document coverage report
-
-- Run Report Generator for Documentation Coverage Report
-
-- Configure project for Visual Studio Community Edition
-
-- Build Project Debug and Release
-
-- Install/Copy Required Library and Headers
-
-- Run Tests 
-
-- Run OpeCppCoverage for Coverage Data Collection
-
-- Run Reportgenerator for Test Coverage Report
-
-- Copy output report to webpage folder
-
-- Run mkdocs to build webpage
-
-- Compress outputs to release folder, everything is ready for deployment. 
-
-### Build App on WSL/Linux
-
-We are running WSL on Windows 10 and solve our virtual machine problem. We make cross-platform development. After development before commit we run and test app on Windows and WSL with this scripts. To run on WSL you need to install WSL first. 
-
-you can use our public notes
-
-- https://github.com/coruhtech/vs-docker-wsl-cpp-development
-
-- [GitHub - ucoruh/ns3-wsl-win10-setup: ns3 windows 10 WSL2 setup and usage](https://github.com/ucoruh/ns3-wsl-win10-setup)
-
-After WSL installation, right click and open WSL bash and run `7-build-app-linux.sh` this will provide similart task with windows and will generate report and libraries on release folder. 
-
-
-
-----
-
-$End-Of-File$
+This project template and structure were provided by the course instructor. The template repository serves as the foundation for the project structure, build system configuration, and testing framework setup.

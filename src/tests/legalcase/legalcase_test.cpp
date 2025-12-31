@@ -13,12 +13,18 @@ extern int hashTableProbing[TABLE_SIZE];
 extern HashTableEntry* hashTable[TABLE_SIZE];
 extern HuffmanCode huffmanCodes[256];
 
+/**
+ * @brief Test fixture class for Legal Case Tracker unit tests.
+ */
 class LegalCaseTrackerTest : public ::testing::Test {
 protected:
-    const char* inputTest = "inputTest.txt";
-    const char* outputTest = "outputTest.txt";
-    const char* testCaseFile = "test_case.bin";
+    const char* inputTest = "inputTest.txt";    /**< Test input file name */
+    const char* outputTest = "outputTest.txt";  /**< Test output file name */
+    const char* testCaseFile = "test_case.bin"; /**< Test case binary file name */
 
+    /**
+     * @brief Sets up test environment before each test.
+     */
     void SetUp() override {
         // Set up test data.
         initializeHashTable();
@@ -26,12 +32,20 @@ protected:
         insertTestCasesIntoHashTable();
     }
 
+    /**
+     * @brief Cleans up test environment after each test.
+     */
     void TearDown() override {
         remove(inputTest);
         remove(outputTest);
         remove(testCaseFile);
     }
 
+    /**
+     * @brief Simulates user input by redirecting stdin from a file.
+     *
+     * @param userInput  String containing the simulated user input.
+     */
     void simulateUserInput(const char* userInput) {
         FILE* fileinput = fopen(inputTest, "wb");
         fputs(userInput, fileinput);
@@ -40,6 +54,9 @@ protected:
         freopen(outputTest, "wb", stdout);
     }
 
+    /**
+     * @brief Resets stdin and stdout to their original streams.
+     */
     void resetStdinStdout() {
         fclose(stdin);
         fflush(stdout);
@@ -52,6 +69,9 @@ protected:
 #endif // _WIN32
     }
 
+    /**
+     * @brief Creates a test case file with sample legal cases.
+     */
     void createTestCaseFile() {
         LegalCase cases[] = {
             {1, "Case1", "Plaintiff1", "Defendant1", "Type1", "01/01/2023", "05/05/2023"},
@@ -68,6 +88,9 @@ protected:
         }
     }
 
+    /**
+     * @brief Inserts test cases into the hash table for testing.
+     */
     void insertTestCasesIntoHashTable() {
         LegalCase cases[] = {
             {1, "Case1", "Plaintiff1", "Defendant1", "Type1", "01/01/2023", "05/05/2023"},
@@ -187,6 +210,14 @@ TEST_F(LegalCaseTrackerTest, InvalidInputTest) {
     EXPECT_EQ(result, 3);
 }
 
+/**
+ * @brief Helper function to check date validation with expected result.
+ *
+ * @param day      Day of the month to test.
+ * @param month    Month of the year to test.
+ * @param year     Year to test.
+ * @param expected  Expected validation result.
+ */
 void checkValidDate(int day, int month, int year, bool expected) {
     bool result = isValidDate(day, month, year);
     EXPECT_EQ(result, expected);
