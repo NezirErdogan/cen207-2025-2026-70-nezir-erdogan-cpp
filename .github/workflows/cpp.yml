@@ -374,7 +374,11 @@ jobs:
             cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 -G "${{ matrix.config.generators }}" -DCMAKE_INSTALL_PREFIX:PATH=publish
             cmake --build build --config Release
             cd build
-            ctest --config Release --output-on-failure
+            if [[ "${{ matrix.config.generators }}" == "Xcode" ]]; then
+              ctest --output-on-failure
+            else
+              ctest --config Release --output-on-failure
+            fi
             cd ..
 
       - name: Run tests executable on Windows on Release
@@ -423,7 +427,11 @@ jobs:
             cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=17 -G "${{ matrix.config.generators }}" -DCMAKE_INSTALL_PREFIX:PATH=publish
             cmake --build build --config Debug
             cd build
-            ctest --config Debug --output-on-failure
+            if [[ "${{ matrix.config.generators }}" == "Xcode" ]]; then
+              ctest --output-on-failure
+            else
+              ctest --config Debug --output-on-failure
+            fi
             cd ..
 
       - name: Run tests executable on Windows on Debug
