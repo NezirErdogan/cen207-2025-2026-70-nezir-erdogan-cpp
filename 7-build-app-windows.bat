@@ -114,9 +114,13 @@ call OpenCppCoverage.exe --export_type=binary:legalcase_tests_unit_win.cov --sou
 echo Generate Test Coverage Data for Legalcase App and Combine Results
 call OpenCppCoverage.exe --input_coverage=utility_tests_unit_win.cov --input_coverage=legalcase_tests_unit_win.cov --export_type=cobertura:legalcaseapp_unit_win_cobertura.xml --sources src\utility\src --sources src\utility\header --sources src\legalcase\src --sources src\legalcase\header --sources src\legalcaseapp\src --sources src\legalcaseapp\header --sources src\tests\utility --sources src\tests\legalcase -- build_win\build\Debug\legalcaseapp.exe
 
-echo Generate Unit Test Coverage Report
+echo Generate Unit Test Coverage Report for Library
 call reportgenerator "-title:Legalcase Library Unit Test Coverage Report (Windows)" "-targetdir:docs/coveragereportlibwin" "-reporttypes:Html" "-reports:**/legalcaseapp_unit_win_cobertura.xml" "-sourcedirs:src/utility/src;src/utility/header;src/legalcase/src;src/legalcase/header;src/legalcaseapp/src;src/legalcaseapp/header;src/tests/utility;src/tests/legalcase" "-filefilters:-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h;-*build*" "-historydir:report_test_hist_win"
 call reportgenerator "-targetdir:assets/codecoveragelibwin" "-reporttypes:Badges" "-reports:**/legalcaseapp_unit_win_cobertura.xml" "-sourcedirs:src/utility/src;src/utility/header;src/legalcase/src;src/legalcase/header;src/legalcaseapp/src;src/legalcaseapp/header;src/tests/utility;src/tests/legalcase" "-filefilters:-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h;-*build*"
+
+echo Generate Unit Test Coverage Report for Tests
+call reportgenerator "-title:Legalcase Test Coverage Report (Windows)" "-targetdir:docs/coveragereporttestwin" "-reporttypes:Html" "-reports:**/legalcaseapp_unit_win_cobertura.xml" "-sourcedirs:src/tests/utility;src/tests/legalcase" "-filefilters:-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h;-*build*" "-historydir:report_test_hist_win"
+call reportgenerator "-targetdir:assets/codecoveragetestwin" "-reporttypes:Badges" "-reports:**/legalcaseapp_unit_win_cobertura.xml" "-sourcedirs:src/tests/utility;src/tests/legalcase" "-filefilters:-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h;-*build*"
 
 echo Copy the "assets" folder and its contents to "docs" recursively
 call robocopy assets "docs\assets" /E

@@ -10,16 +10,36 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-// Helper macro to skip getchar() during unit tests
+/**
+ * @def GETCHAR_IF_NOT_TESTING
+ * @brief Helper macro to skip getchar() during unit tests.
+ * 
+ * In normal mode, this macro calls getchar() to read a character from stdin.
+ * In unit testing mode, it does nothing to avoid blocking on input.
+ */
 #ifdef UNIT_TESTING
 #define GETCHAR_IF_NOT_TESTING() do { } while(0)
-#define WAIT_FOR_KEY() do { } while(0)
 #else
 #define GETCHAR_IF_NOT_TESTING() getchar()
+#endif
+
+/**
+ * @def WAIT_FOR_KEY
+ * @brief Helper macro to wait for user key press during unit tests.
+ * 
+ * In normal mode, this macro waits for the user to press Enter.
+ * In unit testing mode, it does nothing to avoid blocking on input.
+ */
+#ifdef UNIT_TESTING
+#define WAIT_FOR_KEY() do { } while(0)
+#else
 #define WAIT_FOR_KEY() do { while (getchar() != '\n'); getchar(); } while(0)
 #endif
 
+/** @brief Global array storing all legal cases in the system. */
 LegalCase cases[MAX_CASES];
+
+/** @brief Global counter tracking the number of cases currently stored. */
 int caseCount = 0;
 
 /**
@@ -91,7 +111,8 @@ bool isValidDate(int day, int month, int year) {
 	return day <= 31;
 }
 
-int sparseMatrix[MAX_YEARS][MAX_MONTHS][MAX_DAYS];  // Sparse matrix to store dates
+/** @brief Sparse matrix for tracking scheduled dates [year][month][day]. */
+int sparseMatrix[MAX_YEARS][MAX_MONTHS][MAX_DAYS];
 
 /**
  * @brief Initializes the sparse matrix representing the calendar.
@@ -247,6 +268,7 @@ bool caseTracking()
 	return true;
 }
 
+/** @brief Hash table array for storing case IDs using probing collision resolution. */
 int hashTableProbing[TABLE_SIZE];
 
 /**
@@ -470,6 +492,7 @@ bool addCase() {
 	return true;
 }
 
+/** @brief Global stack for storing deleted cases to enable undo functionality. */
 DeletedCasesStack deletedCasesStack = { -1 };
 
 /**
@@ -1004,21 +1027,32 @@ bool sortByID() {
 
 //BFS ---------------------------------------------------------------
 
+/** @brief Array of case type names for display purposes in graph algorithms. */
 const char* caseNames[] = {
 	"Criminal", "Civil", "Commercial", "Administrative",
 	"Divorce", "Custody", "Traffic", "Dismissal",
 	"Compensation", "Inheritance", "Title deed"
 };
 
+/**
+ * @brief Node structure for graph adjacency list.
+ * 
+ * Represents a node in the adjacency list of a graph used for case type relationships.
+ */
 struct Node {
-	CaseType caseType;
-	struct Node* next;
+	CaseType caseType;      /**< The case type this node represents */
+	struct Node* next;      /**< Pointer to the next node in the adjacency list */
 };
 
+/**
+ * @brief Graph structure for representing case type relationships.
+ * 
+ * Represents a graph data structure used to model relationships between different case types.
+ */
 struct Graph {
-	int numVertices;
-	struct Node** adjLists;
-	int* visited;
+	int numVertices;           /**< Number of vertices (case types) in the graph */
+	struct Node** adjLists;    /**< Array of adjacency lists for each vertex */
+	int* visited;              /**< Array to track visited vertices during traversal */
 };
 
 /**
@@ -1083,10 +1117,16 @@ void addEdge(struct Graph* graph, CaseType src, CaseType dest) {
 	graph->adjLists[dest] = newNode;
 }
 
+/**
+ * @brief Queue structure for BFS traversal.
+ * 
+ * Represents a queue data structure used for Breadth-First Search (BFS) traversal
+ * in the case type graph.
+ */
 struct Queue {
-	int items[NUM_CASE_TYPES];
-	int front;
-	int rear;
+	int items[NUM_CASE_TYPES];  /**< Array to store queue elements */
+	int front;                  /**< Index of the front element */
+	int rear;                   /**< Index of the rear element */
 };
 
 struct Queue* createQueue();
@@ -1263,6 +1303,7 @@ bool casesThatMayBeConnectedMenu() {
 
 // SCC Algorithm --------------------------------------------------------------------------------------------------
 
+/** @brief Array of case types with their names for Strongly Connected Components (SCC) algorithm. */
 CaseTypeForSCC CaseTypeSCC[] = {
 	{0, "Administrative Cases"}, {1, "Cancellation Cases"}, {2, "Full Jurisdiction Cases"}, {3, "Expropriation Cases"},
 	{4, "Civil Cases"},{5, "Divorce Cases"}, {6, "Alimony Cases"}, {7, "Inheritance Cases"},
@@ -1277,9 +1318,29 @@ CaseTypeForSCC CaseTypeSCC[] = {
 	{40, "Traffic Cases"},{41, "Non-pecuniary Compensation Cases "}, {42, "Pecuniary Compensation Cases"},{43, "Inheritance Cases"},
 };
 
-int adj[MAX][MAX];     // Adjacency Matrix
-int disc[MAX], low[MAX], stackMember[MAX], st[MAX], top = -1;
-int timeSCC = 0, sccCount = 0;
+/** @brief Adjacency matrix for representing case type relationships in SCC algorithm. */
+int adj[MAX][MAX];
+
+/** @brief Discovery time array for SCC algorithm. */
+int disc[MAX];
+
+/** @brief Low link value array for SCC algorithm. */
+int low[MAX];
+
+/** @brief Stack membership tracking array for SCC algorithm. */
+int stackMember[MAX];
+
+/** @brief Stack array for SCC algorithm. */
+int st[MAX];
+
+/** @brief Stack top index for SCC algorithm. */
+int top = -1;
+
+/** @brief Time counter for tracking discovery order in SCC algorithm. */
+int timeSCC = 0;
+
+/** @brief Counter for number of strongly connected components found. */
+int sccCount = 0;
 
 /**
  * @brief Adds an edge between two nodes in the adjacency matrix representing case relationships.
@@ -2091,6 +2152,7 @@ void generateHuffmanCodes(char* str, int size) {
 	}
 }
 
+/** @brief Size of the Huffman codes array. */
 int huffmanCodesSize = sizeof(huffmanCodes) / sizeof(huffmanCodes[0]);
 
 /**

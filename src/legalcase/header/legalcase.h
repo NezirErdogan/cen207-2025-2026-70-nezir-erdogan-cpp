@@ -150,7 +150,8 @@ extern HuffmanCode huffmanCodes[256];
 struct MinHeapNode {
     char data;                          /**< Character stored in the node */
     unsigned freq;                     /**< Frequency of the character */
-    struct MinHeapNode* left, * right; /**< Left and right child pointers */
+    struct MinHeapNode* left;           /**< Left child pointer */
+    struct MinHeapNode* right;          /**< Right child pointer */
 };
 
 /**
@@ -438,9 +439,28 @@ bool printSortedCases(BPlusTreeNode* node);
  */
 bool sortByID();
 
-// Forward declarations for graph structures
+/**
+ * @brief Forward declaration for graph node structure.
+ * 
+ * Represents a node in the adjacency list of a graph used for case type relationships.
+ * Defined in the implementation file.
+ */
 struct Node;
+
+/**
+ * @brief Forward declaration for graph structure.
+ * 
+ * Represents a graph data structure used to model relationships between different case types.
+ * Defined in the implementation file.
+ */
 struct Graph;
+
+/**
+ * @brief Forward declaration for queue structure.
+ * 
+ * Represents a queue data structure used for BFS traversal in the case type graph.
+ * Defined in the implementation file.
+ */
 struct Queue;
 
 /**
