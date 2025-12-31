@@ -557,12 +557,12 @@ jobs:
         shell: bash
         run: |
             # Use branch_coverage instead of deprecated lcov_branch_coverage
-            # Ignore errors for missing .gcda files (utility_tests not run) and gtest header inconsistencies
-            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --capture --initial --directory . --output-file coverage.info
-            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --capture --directory . --output-file coverage.info
-            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --remove coverage.info '/usr/*' --output-file coverage.info
-            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --remove coverage.info 'tests/*' --output-file coverage.info
-            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --list coverage.info
+            # Ignore errors for missing .gcda files (utility_tests not run), gtest header inconsistencies, and format issues
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated,format --capture --initial --directory . --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated,format --capture --directory . --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated,format --remove coverage.info '/usr/*' --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated,format --remove coverage.info 'tests/*' --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated,format --list coverage.info
             ls -laR
             
       # -------------------------------------------------------
