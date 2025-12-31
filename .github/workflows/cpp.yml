@@ -556,11 +556,13 @@ jobs:
         if: (startsWith(matrix.config.os, 'ubuntu') || startsWith(matrix.config.os, 'macos')) && matrix.config.active == true  && matrix.config.testcoverage == true
         shell: bash
         run: |
-            lcov --rc lcov_branch_coverage=1 --capture --initial --directory . --output-file coverage.info
-            lcov --rc lcov_branch_coverage=1 --capture --directory . --output-file coverage.info
-            lcov --rc lcov_branch_coverage=1 --remove coverage.info '/usr/*' --output-file coverage.info
-            lcov --rc lcov_branch_coverage=1 --remove coverage.info 'tests/*' --output-file coverage.info
-            lcov --rc lcov_branch_coverage=1 --list coverage.info
+            # Use branch_coverage instead of deprecated lcov_branch_coverage
+            # Ignore errors for missing .gcda files (utility_tests not run) and gtest header inconsistencies
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --capture --initial --directory . --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --capture --directory . --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --remove coverage.info '/usr/*' --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --remove coverage.info 'tests/*' --output-file coverage.info
+            lcov --rc branch_coverage=1 --ignore-errors gcov,inconsistent,unsupported,deprecated --list coverage.info
             ls -laR
             
       # -------------------------------------------------------
