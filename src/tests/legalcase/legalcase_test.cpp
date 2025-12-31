@@ -1350,9 +1350,17 @@ TEST_F(LegalCaseTrackerTest, testHuffmanCodes) {
     HuffmanCodes(data, freq, size);
     std::string output = testing::internal::GetCapturedStdout();
 
-    // Validate the output contains the expected characters (printCodes prints "char: code")
+    // Validate the output contains Huffman codes for each character
+    // Output format: "char: code\n" (e.g., "f: 0\nc: 100\n...")
+    // Check that output is not empty and contains codes
+    EXPECT_FALSE(output.empty());
+    
+    // Check that each character appears in the output (format: "char: code")
     for (int i = 0; i < size; ++i) {
-        EXPECT_TRUE(output.find(data[i]) != std::string::npos);
+        // Look for pattern "char: " in output
+        std::string charPattern = std::string(1, data[i]) + ": ";
+        EXPECT_TRUE(output.find(charPattern) != std::string::npos) 
+            << "Character '" << data[i] << "' not found in Huffman output";
     }
 }
 

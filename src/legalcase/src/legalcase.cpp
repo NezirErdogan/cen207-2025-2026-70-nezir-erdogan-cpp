@@ -686,6 +686,17 @@ bool printCase(CaseNode* node) {
 bool currentCases() {
 	clearScreen();
 	FILE* file = fopen(FILE_NAME, "rb"); 
+	
+	// Check if file opened successfully
+	if (file == NULL) {
+		printf("\n===== Current Cases =====\n");
+		printf("No cases found.\n");
+#ifndef UNIT_TESTING
+		printf("Press any key to return to the menu...");
+		WAIT_FOR_KEY();
+#endif
+		return true;
+	}
 
 	LegalCase currentCase;
 	CaseNode* head = NULL;  

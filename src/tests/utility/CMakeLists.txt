@@ -31,6 +31,9 @@ target_include_directories(${EXENAME} PUBLIC
 # Add any dependencies or compile options specific to aka5g tests
 target_link_libraries(${EXENAME} PRIVATE utility gtest gtest_main)
 
+# Define UNIT_TESTING for test builds to skip user input waits
+target_compile_definitions(${EXENAME} PRIVATE UNIT_TESTING)
+
 # Register the test with CTest
 add_test(NAME ${EXENAME} COMMAND ${EXENAME})
 
