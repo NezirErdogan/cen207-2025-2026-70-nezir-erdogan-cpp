@@ -360,16 +360,22 @@ TEST_F(LegalCaseTrackerTest, testAddCaseDefaultingQuadraticProbing_ValidInput) {
 }
 
 TEST_F(LegalCaseTrackerTest, CurrentCasesTest) {
-    // Simulated valid input (e.g., 5)
-    simulateUserInput("p\nn\nQ\n");
+    // Create test case file with at least one case
+    LegalCase testCase = { 123456, "Test Case", "Plaintiff", "Defendant", "Criminal", "01/01/2023", "05/05/2023" };
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&testCase, sizeof(LegalCase), 1, file);
+    fclose(file);
+    
+    // Simulated valid input - navigate and quit
+    simulateUserInput("Q\n");
 
-    // Call getInput function
-    int result = currentCases();
+    // Call currentCases function
+    bool result = currentCases();
 
     // Reset standard input and output
     resetStdinStdout();
 
-    // Check if input was received correctly
+    // Check if function executed successfully
     EXPECT_TRUE(result);
 }
 
@@ -1588,7 +1594,11 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_SinglePageTest) {
     
     // With single case, P and N should not work, only Q to quit
     simulateUserInput("Q\n");
-    bool result = currentCases();}
+    bool result = currentCases();
+    resetStdinStdout();
+    
+    EXPECT_TRUE(result);
+}
 
 
 
@@ -2415,11 +2425,19 @@ TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase3_IncorrectDeletionTest) {
 // Test for caseTracking() menu - case 4 (Current Cases)
 TEST_F(LegalCaseTrackerTest, CaseTracking_MenuCase4_CurrentCasesTest) {
     deletedCasesStack.top = -1;
-    // Simulate user selecting option 4 (Current Cases) then exit
+    // Create test case file
+    LegalCase testCase = { 123456, "Test Case", "Plaintiff", "Defendant", "Criminal", "01/01/2023", "05/05/2023" };
+    FILE* file = fopen(FILE_NAME, "wb");
+    fwrite(&testCase, sizeof(LegalCase), 1, file);
+    fclose(file);
+    
+    // Simulate user selecting option 4 (Current Cases), then Q to quit currentCases, then 10 to exit caseTracking
     simulateUserInput("4\nQ\n10\n");
     
     bool result = caseTracking();
     resetStdinStdout();
+    
+    EXPECT_TRUE(result);
 }
 
 // Test for caseTracking() menu - case 5 (Case Dates)
