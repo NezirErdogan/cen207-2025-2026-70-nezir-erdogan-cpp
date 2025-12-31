@@ -589,7 +589,7 @@ jobs:
         run: |
             call robocopy assets "docs\assets" /E
             call copy README.md "docs\index.md"
-            call robocopy legalcase\library\header "build\build\Release" /E
+            call robocopy src\legalcase\header "build\build\Release" /E
             exit /B 0
     
       - name: Copy Webpage Files on Ubuntu/MacOS
@@ -597,7 +597,7 @@ jobs:
         run: |
             cp -R assets docs/
             cp README.md docs/index.md
-            cp -R legalcase/library/header build/build/Release/
+            cp -R src/legalcase/header build/build/Release/
           
         # -------------------------------------------------------
         
