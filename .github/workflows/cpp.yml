@@ -571,15 +571,15 @@ jobs:
         if: startsWith(matrix.config.os, 'windows') && matrix.config.active == true  && matrix.config.testcoverage == true
         shell: cmd
         run: |
-            call reportgenerator "-title:Test Coverage Report" "-reports:**/cobertura.xml" "-sourcedirs:legalcase/application/src;legalcase/application/header;legalcase/library/src;legalcase/library/header;legalcase/tests/src" "-targetdir:docs/coveragereport" -reporttypes:Html -filefilters:-*minkernel\*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h
-            call reportgenerator "-reports:**/cobertura.xml" "-sourcedirs:legalcase/application/src;legalcase/application/header;legalcase/library/src;legalcase/library/header;legalcase/tests/src" "-targetdir:assets/codecoverage" -reporttypes:Badges -filefilters:-*minkernel\*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h
+            call reportgenerator "-title:Test Coverage Report" "-reports:**/cobertura.xml" "-sourcedirs:src/legalcase/src;src/legalcase/header;src/tests/legalcase" "-targetdir:docs/coveragereport" -reporttypes:Html -filefilters:-*minkernel\*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h
+            call reportgenerator "-reports:**/cobertura.xml" "-sourcedirs:src/legalcase/src;src/legalcase/header;src/tests/legalcase" "-targetdir:assets/codecoverage" -reporttypes:Badges -filefilters:-*minkernel\*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h
   
       - name: Generate Test Report on Ubuntu and MacOS
         if: (startsWith(matrix.config.os, 'ubuntu') || startsWith(matrix.config.os, 'macos')) && matrix.config.active == true  && matrix.config.testcoverage == true
         shell: bash
         run: |
-            reportgenerator "-title:Test Coverage Report" "-reports:**/coverage.info" "-sourcedirs:legalcase/application/src;legalcase/application/header;legalcase/library/src;legalcase/library/header;legalcase/tests/src" "-targetdir:docs/coveragereport" "-reporttypes:Html" "-filefilters:-*Xcode*;-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h"
-            reportgenerator "-reports:**/coverage.info" "-sourcedirs:legalcase/application/src;legalcase/application/header;legalcase/library/src;legalcase/library/header;legalcase/tests/src" "-targetdir:assets/codecoverage" "-reporttypes:Badges" "-filefilters:-*Xcode*;-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h"
+            reportgenerator "-title:Test Coverage Report" "-reports:**/coverage.info" "-sourcedirs:src/legalcase/src;src/legalcase/header;src/tests/legalcase" "-targetdir:docs/coveragereport" "-reporttypes:Html" "-filefilters:-*Xcode*;-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h"
+            reportgenerator "-reports:**/coverage.info" "-sourcedirs:src/legalcase/src;src/legalcase/header;src/tests/legalcase" "-targetdir:assets/codecoverage" "-reporttypes:Badges" "-filefilters:-*Xcode*;-*minkernel\*;-*gtest*;-*a\_work\*;-*gtest-*;-*gtest.cc;-*gtest.h"
   
       # -------------------------------------------------------
 
