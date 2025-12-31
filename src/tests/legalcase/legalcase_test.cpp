@@ -1344,9 +1344,9 @@ TEST_F(LegalCaseTrackerTest, testHuffmanCodes) {
     HuffmanCodes(data, freq, size);
     std::string output = testing::internal::GetCapturedStdout();
 
-    // Validate the output contains the expected characters
+    // Validate the output contains the expected characters (printCodes prints "char: code")
     for (int i = 0; i < size; ++i) {
-        EXPECT_FALSE(output.find(data[i]) != std::string::npos);
+        EXPECT_TRUE(output.find(data[i]) != std::string::npos);
     }
 }
 
@@ -1568,8 +1568,13 @@ TEST_F(LegalCaseTrackerTest, DoubleLinkedList_EmptyListTest) {
     FILE* file = fopen(FILE_NAME, "wb"); // Empty file
     fclose(file);
     
-    simulateUserInput("Q\n");
-    bool result = currentCases();}
+    // Test currentCases with empty file - should return true without crashing
+    bool result = currentCases();
+    resetStdinStdout();
+    
+    // Should return true even with empty file (null check handles it)
+    EXPECT_TRUE(result);
+}
     
  
 
@@ -1819,11 +1824,11 @@ TEST_F(LegalCaseTrackerTest, Heap_HeapPropertyMaintenanceTest) {
     // Apply heap sort
     heapSort(arr, 5);
     
-    // After heap sort, array should be sorted (descending order - latest date first)
+    // After heap sort, array should be sorted (ascending order - earliest date first)
     // compareDates: positive value means date1 > date2
     for (int i = 0; i < 4; i++) {
         int cmp = compareDates(arr[i].scheduled, arr[i + 1].scheduled);
-        EXPECT_GE(cmp, 0); // Previous >= next (descending order)
+        EXPECT_LE(cmp, 0); // Previous <= next (ascending order)
     }
 }
 
@@ -1858,14 +1863,14 @@ TEST_F(LegalCaseTrackerTest, Heap_PrioritySortingTest) {
     // Heap sort
     heapSort(cases, 6);
     
-    // Priority sorting check - earliest date last, latest date first
-    // (descending order - heap sort uses max heap)
-    EXPECT_STREQ(cases[0].scheduled, "06/06/2023"); // Latest date first
-    EXPECT_STREQ(cases[5].scheduled, "01/01/2023"); // Earliest date last
+    // Priority sorting check - earliest date first, latest date last
+    // (ascending order - heap sort sorts in ascending order)
+    EXPECT_STREQ(cases[0].scheduled, "01/01/2023"); // Earliest date first
+    EXPECT_STREQ(cases[5].scheduled, "06/06/2023"); // Latest date last
     
     // Check if entire array is sorted
     for (int i = 0; i < 5; i++) {
-        EXPECT_GE(compareDates(cases[i].scheduled, cases[i + 1].scheduled), 0);
+        EXPECT_LE(compareDates(cases[i].scheduled, cases[i + 1].scheduled), 0);
     }
 }
 

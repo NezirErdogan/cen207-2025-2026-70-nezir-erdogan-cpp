@@ -700,6 +700,17 @@ bool currentCases() {
 			caseCount++;
 		}
 	}
+	fclose(file);
+
+	// Check if there are any cases
+	if (head == NULL) {
+		printf("No cases found.\n");
+#ifndef UNIT_TESTING
+		printf("Press any key to return to the menu...");
+		WAIT_FOR_KEY();
+#endif
+		return true;
+	}
 
 	currentNode = head;
 	char choice;
@@ -737,7 +748,6 @@ bool currentCases() {
 		}
 	}
 
-	fclose(file);
 	return true;
 }
 
@@ -2356,7 +2366,7 @@ bool displayPlaintiffs() {
 	return true;
 }
 
-//Eger hoca görmek isterse
+//Eger hoca gï¿½rmek isterse
 //void printHashTable() {
 //	printf("\nHash Table:\n");
 //	for (int i = 0; i < TABLE_SIZE; i++) {
