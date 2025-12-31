@@ -191,13 +191,19 @@ jobs:
           if not exist "publish" mkdir publish
           if not exist "release" mkdir release
           if not exist "build" mkdir build
-          if exist "docs\coverxygen" rd /S /Q "docs\coverxygen"
-          if exist "docs\coveragereport" rd /S /Q "docs\coveragereport"
-          if exist "docs\doxygen" rd /S /Q "docs\doxygen"
+          if exist "docs\coverxygenlibwin" rd /S /Q "docs\coverxygenlibwin"
+          if exist "docs\coverxygentestwin" rd /S /Q "docs\coverxygentestwin"
+          if exist "docs\coveragereportlibwin" rd /S /Q "docs\coveragereportlibwin"
+          if exist "docs\coveragereporttestwin" rd /S /Q "docs\coveragereporttestwin"
+          if exist "docs\doxygenlibwin" rd /S /Q "docs\doxygenlibwin"
+          if exist "docs\doxygentestwin" rd /S /Q "docs\doxygentestwin"
           if not exist "docs" mkdir docs
-          if not exist "docs\coverxygen" mkdir docs\coverxygen
-          if not exist "docs\coveragereport" mkdir docs\coveragereport
-          if not exist "docs\doxygen" mkdir docs\doxygen
+          if not exist "docs\coverxygenlibwin" mkdir docs\coverxygenlibwin
+          if not exist "docs\coverxygentestwin" mkdir docs\coverxygentestwin
+          if not exist "docs\coveragereportlibwin" mkdir docs\coveragereportlibwin
+          if not exist "docs\coveragereporttestwin" mkdir docs\coveragereporttestwin
+          if not exist "docs\doxygenlibwin" mkdir docs\doxygenlibwin
+          if not exist "docs\doxygentestwin" mkdir docs\doxygentestwin
           if exist "site" rd /S /Q "site"
           if not exist "site" mkdir site
 
@@ -218,18 +224,30 @@ jobs:
             mkdir -p publish
             mkdir -p release
             mkdir -p build
-            if [ -d "docs/coverxygen" ]; then
-              rm -rf docs/coverxygen
+            if [ -d "docs/coverxygenliblinux" ]; then
+              rm -rf docs/coverxygenliblinux
             fi
-            if [ -d "docs/coveragereport" ]; then
-              rm -rf docs/coveragereport
+            if [ -d "docs/coverxygentestlinux" ]; then
+              rm -rf docs/coverxygentestlinux
             fi
-            if [ -d "docs/doxygen" ]; then
-              rm -rf docs/doxygen
+            if [ -d "docs/coveragereportliblinux" ]; then
+              rm -rf docs/coveragereportliblinux
             fi
-            mkdir -p docs/coverxygen
-            mkdir -p docs/coveragereport
-            mkdir -p docs/doxygen
+            if [ -d "docs/coveragereporttestlinux" ]; then
+              rm -rf docs/coveragereporttestlinux
+            fi
+            if [ -d "docs/doxygenliblinux" ]; then
+              rm -rf docs/doxygenliblinux
+            fi
+            if [ -d "docs/doxygentestlinux" ]; then
+              rm -rf docs/doxygentestlinux
+            fi
+            mkdir -p docs/coverxygenliblinux
+            mkdir -p docs/coverxygentestlinux
+            mkdir -p docs/coveragereportliblinux
+            mkdir -p docs/coveragereporttestlinux
+            mkdir -p docs/doxygenliblinux
+            mkdir -p docs/doxygentestlinux
             if [ -d "site" ]; then
               rm -rf site
             fi
@@ -450,30 +468,59 @@ jobs:
         shell: cmd
         run: |
             set STRIP_FROM_PATH=%cd%
-            doxygen Doxyfile
+            mkdir docs\doxygenlibwin
+            mkdir docs\doxygentestwin
+            doxygen DoxyfileLibWin
+            doxygen DoxyfileTestWin
   
       - name: Generate Documentation on Linux and MacOS
         if: (startsWith(matrix.config.os, 'ubuntu') || startsWith(matrix.config.os, 'macos')) && matrix.config.active == true
         shell: bash
         run: |
             export STRIP_FROM_PATH=$PWD
-            doxygen Doxyfile
+            mkdir -p docs/doxygenliblinux
+            mkdir -p docs/doxygentestlinux
+            doxygen DoxyfileLibLinux
+            doxygen DoxyfileTestLinux
     
       # -------------------------------------------------------
-      - name: Run Coverxygen
-        if: matrix.config.active == true && matrix.config.doccoverage == true
+      - name: Run Coverxygen on Windows
+        if: startsWith(matrix.config.os, 'windows') && matrix.config.active == true && matrix.config.doccoverage == true
+        shell: cmd
+        run: |
+            mkdir docs\coverxygenlibwin
+            mkdir docs\coverxygentestwin
+            python -m coverxygen --xml-dir ./docs/doxygenlibwin/xml --src-dir ./ --format lcov --output ./docs/coverxygenlibwin/lcov_doxygen_lib_win.info
+            python -m coverxygen --xml-dir ./docs/doxygentestwin/xml --src-dir ./ --format lcov --output ./docs/coverxygentestwin/lcov_doxygen_test_win.info
+
+      - name: Run Coverxygen on Linux and MacOS
+        if: (startsWith(matrix.config.os, 'ubuntu') || startsWith(matrix.config.os, 'macos')) && matrix.config.active == true && matrix.config.doccoverage == true
         shell: bash
         run: |
-            python3 -m coverxygen --xml-dir ./docs/doxygen/xml --src-dir ./ --format lcov --output ./docs/coverxygen/lcov.info
+            mkdir -p docs/coverxygenliblinux
+            mkdir -p docs/coverxygentestlinux
+            python3 -m coverxygen --xml-dir ./docs/doxygenliblinux/xml --src-dir ./ --format lcov --output ./docs/coverxygenliblinux/lcov_doxygen_lib_linux.info
+            python3 -m coverxygen --xml-dir ./docs/doxygentestlinux/xml --src-dir ./ --format lcov --output ./docs/coverxygentestlinux/lcov_doxygen_test_linux.info
 
       # -------------------------------------------------------
     
-      - name: Run Reportgenerator for LCOV
-        if: matrix.config.active == true  && matrix.config.doccoverage == true
+      - name: Run Reportgenerator for LCOV on Windows
+        if: startsWith(matrix.config.os, 'windows') && matrix.config.active == true  && matrix.config.doccoverage == true
+        shell: cmd
+        run: |
+            reportgenerator "-title:Legalcase Library Documentation Coverage Report (Windows)" "-reports:**/lcov_doxygen_lib_win.info" "-targetdir:docs/coverxygenlibwin" "-reporttypes:Html" "-filefilters:-*.md;-*.xml;-*[generated];-*build*"
+            reportgenerator "-title:Legalcase Test Documentation Coverage Report (Windows)" "-reports:**/lcov_doxygen_test_win.info" "-targetdir:docs/coverxygentestwin" "-reporttypes:Html" "-filefilters:-*.md;-*.xml;-*[generated];-*build*"
+            reportgenerator "-reports:**/lcov_doxygen_lib_win.info" "-targetdir:assets/doccoveragelibwin" "-reporttypes:Badges" "-filefilters:-*.md;-*.xml;-*[generated]"
+            reportgenerator "-reports:**/lcov_doxygen_test_win.info" "-targetdir:assets/doccoveragetestwin" "-reporttypes:Badges" "-filefilters:-*.md;-*.xml;-*[generated]"
+
+      - name: Run Reportgenerator for LCOV on Linux and MacOS
+        if: (startsWith(matrix.config.os, 'ubuntu') || startsWith(matrix.config.os, 'macos')) && matrix.config.active == true  && matrix.config.doccoverage == true
         shell: bash
         run: |
-            reportgenerator "-title:Documentation Coverage Report" "-reports:**/lcov.info" "-targetdir:docs/coverxygen" "-reporttypes:Html" "-filefilters:-*.md;-*.xml;-*[generated]"
-            reportgenerator "-reports:**/lcov.info" "-targetdir:assets/doccoverage" "-reporttypes:Badges" "-filefilters:-*.md;-*.xml;-*[generated]"
+            reportgenerator "-title:Legalcase Library Documentation Coverage Report (Linux)" "-reports:**/lcov_doxygen_lib_linux.info" "-targetdir:docs/coverxygenliblinux" "-reporttypes:Html" "-filefilters:-*.md;-*.xml;-*[generated];-*build*"
+            reportgenerator "-title:Legalcase Test Documentation Coverage Report (Linux)" "-reports:**/lcov_doxygen_test_linux.info" "-targetdir:docs/coverxygentestlinux" "-reporttypes:Html" "-filefilters:-*.md;-*.xml;-*[generated];-*build*"
+            reportgenerator "-reports:**/lcov_doxygen_lib_linux.info" "-targetdir:assets/doccoverageliblinux" "-reporttypes:Badges" "-filefilters:-*.md;-*.xml;-*[generated]"
+            reportgenerator "-reports:**/lcov_doxygen_test_linux.info" "-targetdir:assets/doccoveragetestlinux" "-reporttypes:Badges" "-filefilters:-*.md;-*.xml;-*[generated]"
     
       # -------------------------------------------------------
     
@@ -552,7 +599,7 @@ jobs:
   
       - name: Create Web Site Artifact
         if: matrix.config.active == true
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
             name: ${{ matrix.config.artifact }}_web.tar.gz
             path: release/${{ matrix.config.artifact }}_web.tar.gz
@@ -613,16 +660,17 @@ jobs:
 
       - name: Get Commit Summary
         id: commit_summary
-        run: echo "::set-output name=summary::$(git log --format=%B -n 1 ${{ github.sha }})"
+        run: echo "summary=$(git log --format=%B -n 1 ${{ github.sha }})" >> $GITHUB_OUTPUT
 
       - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
         id: create_release
-        uses: actions/create-release@v1
+        uses: softprops/action-gh-release@v1
         env:
           GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
         with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
           body: |
             Changes in this release:
             ${{ steps.commit_summary.outputs.summary }}
@@ -630,10 +678,6 @@ jobs:
             Dr. Ugur CORUH
           draft: false
           prerelease: false
-
-      - name: Save Upload URL
-        id: save_upload_url
-        run: echo "::set-output name=upload_url::${{ steps.create_release.outputs.upload_url }}"
 
 
 
@@ -791,128 +835,86 @@ jobs:
 
       - name: Download Web Site Artifact
         if: matrix.config.active == true
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.config.artifact }}_web.tar.gz
           path: release/${{ matrix.config.artifact }}_web.tar.gz
 
       - name: Download Publish Artifact
         if: matrix.config.active == true
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.config.artifact }}_pub.tar.gz
           path: release/${{ matrix.config.artifact }}_pub.tar.gz
 
       - name: Download Binary Release Artifact
         if: matrix.config.active == true
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.config.artifact }}_bin_release.tar.gz
           path: release/${{ matrix.config.artifact }}_bin_release.tar.gz
 
       - name: Download Binary Debug Artifact
         if: matrix.config.active == true
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.config.artifact }}_bin_debug.tar.gz
           path: release/${{ matrix.config.artifact }}_bin_debug.tar.gz
 
       - name: Download Document Coverate Report Artifact
         if: matrix.config.active == true  && matrix.config.doccoverage == true
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.config.artifact }}_dxy.tar.gz
           path: release/${{ matrix.config.artifact }}_dxy.tar.gz
 
       - name: Download Unit Test Coverage Report Artifact
         if: matrix.config.active == true && matrix.config.testcoverage == true
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.config.artifact }}_tst.tar.gz
           path: release/${{ matrix.config.artifact }}_tst.tar.gz
 
       - name: Download Doxygen Output Artifact
         if: matrix.config.active == true
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.config.artifact }}_doc.tar.gz
           path: release/${{ matrix.config.artifact }}_doc.tar.gz
           
       # -------------------------------------------------------
 
-      - name: Attach Web Site Artifact to Release
+      - name: Attach Artifacts to Release
         if: matrix.config.active == true
-        uses: actions/upload-release-asset@v1
+        uses: softprops/action-gh-release@v1
         env:
           GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
         with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
-          asset_path: release/${{ matrix.config.artifact }}_web.tar.gz
-          asset_name: ${{ matrix.config.artifact }}_web.tar.gz
-          asset_content_type: application/x-gzip
-    
-      - name: Attach Publish Artifact to Release
-        if: matrix.config.active == true
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
-        with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
-          asset_path: release/${{ matrix.config.artifact }}_pub.tar.gz
-          asset_name: ${{ matrix.config.artifact }}_pub.tar.gz
-          asset_content_type: application/x-gzip
-    
-      - name: Attach Binary Release Artifact to Release
-        if: matrix.config.active == true
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
-        with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
-          asset_path: release/${{ matrix.config.artifact }}_bin_release.tar.gz
-          asset_name: ${{ matrix.config.artifact }}_bin_release.tar.gz
-          asset_content_type: application/x-gzip
-    
-      - name: Attach Binary Debug Artifact to Release
-        if: matrix.config.active == true
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
-        with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
-          asset_path: release/${{ matrix.config.artifact }}_bin_debug.tar.gz
-          asset_name: ${{ matrix.config.artifact }}_bin_debug.tar.gz
-          asset_content_type: application/x-gzip
-    
-      - name: Attach Document Coverage Report Artifact to Release
-        if: matrix.config.active == true && matrix.config.doccoverage == true
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
-        with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
-          asset_path: release/${{ matrix.config.artifact }}_dxy.tar.gz
-          asset_name: ${{ matrix.config.artifact }}_dxy.tar.gz
-          asset_content_type: application/x-gzip
-    
-      - name: Attach Unit Test Coverage Report Artifact to Release
-        if: matrix.config.active == true && matrix.config.testcoverage == true
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
-        with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
-          asset_path: release/${{ matrix.config.artifact }}_tst.tar.gz
-          asset_name: ${{ matrix.config.artifact }}_tst.tar.gz
-          asset_content_type: application/x-gzip
+          tag_name: ${{ github.ref_name }}
+          files: |
+            release/${{ matrix.config.artifact }}_web.tar.gz
+            release/${{ matrix.config.artifact }}_pub.tar.gz
+            release/${{ matrix.config.artifact }}_bin_release.tar.gz
+            release/${{ matrix.config.artifact }}_bin_debug.tar.gz
+            release/${{ matrix.config.artifact }}_doc.tar.gz
+          fail_on_unmatched_files: false
 
-      - name: Attach Doxygen Output Artifact to Release
-        if: matrix.config.active == true
-        uses: actions/upload-release-asset@v1
+      - name: Attach Document Coverage Artifact to Release
+        if: matrix.config.active == true && matrix.config.doccoverage == true
+        uses: softprops/action-gh-release@v1
         env:
           GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
         with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
-          asset_path: release/${{ matrix.config.artifact }}_doc.tar.gz
-          asset_name: ${{ matrix.config.artifact }}_doc.tar.gz
-          asset_content_type: application/x-gzip
+          tag_name: ${{ github.ref_name }}
+          files: release/${{ matrix.config.artifact }}_dxy.tar.gz
+          fail_on_unmatched_files: false
+
+      - name: Attach Test Coverage Artifact to Release
+        if: matrix.config.active == true && matrix.config.testcoverage == true
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.CMAKE_CPP_TEMPLATE_TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: release/${{ matrix.config.artifact }}_tst.tar.gz
+          fail_on_unmatched_files: false
