@@ -2598,6 +2598,16 @@ TEST_F(LegalCaseTrackerTest, HashTable_IsFull_AlmostFullTest) {
     initializeHashTable();
 }
 
+/**
+ * @brief Main entry point for the test executable.
+ * 
+ * This function initializes Google Test framework and runs all registered tests.
+ * If ENABLE_LEGALCASE_TEST is not defined, the function returns 0 without running tests.
+ * 
+ * @param argc Number of command-line arguments.
+ * @param argv Array of command-line argument strings.
+ * @return Exit code: 0 on success, non-zero on test failure (if ENABLE_LEGALCASE_TEST is defined).
+ */
 int main(int argc, char** argv) {
 #ifdef ENABLE_LEGALCASE_TEST
     ::testing::InitGoogleTest(&argc, argv);
