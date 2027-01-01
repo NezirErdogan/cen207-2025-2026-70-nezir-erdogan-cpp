@@ -14,6 +14,7 @@
 #include <ctype.h>                             /**< Standard library for character classification */
 #include <stdio.h>                             /**< Standard input/output library */
 #include <stdbool.h>                            /**< Standard library for boolean type definitions */
+#include <stdint.h>                            /**< Fixed-width integer types, for uintptr_t */
 
 /**
  * @def GETCHAR_IF_NOT_TESTING
@@ -255,10 +256,11 @@ bool caseTracking()
 			displayPlaintiffs();
 			break;
 		case 7:
-		
-		     
-		case 8:		
-		
+			casesThatMayBeConnectedMenu();
+			break;
+		case 8:
+			casesThatMayAriseMenu();
+			break;
 		case 9:
 			sortByID();
 			break;
@@ -1422,10 +1424,10 @@ bool casesThatMayAriseMenu() {
 	printf("11-) %s\n", CaseTypeSCC[40].name);
 
 	int caseChoice;
-	printf("Please Make Your Choise (0-11): ");
+	printf("Please Make Your Choice (1-11): ");
 	caseChoice = getInput();
 
-	if (caseChoice >= 0 && caseChoice < 12) {
+	if (caseChoice >= 1 && caseChoice < 12) {
 		printf("Selected Case Type: %s\n\n", CaseTypeSCC[caseChoice*4 -4].name);
 
 		for (int i = caseChoice*4 -3; i < MAX; i++) {
@@ -2136,10 +2138,8 @@ void HuffmanCodes(char data[], int freq[], int size) {
 	printCodes(root, arr, top);
 }
 
-HuffmanCode huffmanCodes[] = {
-	{'a', "00"}, {'b', "01"}, {'c', "100"}, {'d', "101"},
-	{'e', "110"}, {'f', "111"}, {'1', "1100"}, {'2', "1101"}
-};
+/** @brief Huffman codes, indexed by byte value. Filled by buildPasswordCodes(). */
+HuffmanCode huffmanCodes[256];
 
 /**
  * @brief Generates Huffman codes for the given characters.
@@ -2157,31 +2157,71 @@ void generateHuffmanCodes(char* str, int size) {
 	}
 }
 
-/** @brief Size of the Huffman codes array. */
-int huffmanCodesSize = sizeof(huffmanCodes) / sizeof(huffmanCodes[0]);
+/**
+ * @brief Stores the code of every leaf of a Huffman Tree in the `huffmanCodes` array and frees the tree.
+ *
+ * @param node The current node of the tree.
+ * @param code The path from the root to this node, as '0' and '1' characters.
+ * @param depth The length of that path.
+ */
+static void storeCodes(struct MinHeapNode* node, char code[], int depth) {
+	if (!node->left && !node->right) {
+		HuffmanCode* entry = &huffmanCodes[(unsigned char)node->data];
+		code[depth] = '\0';
+		entry->character = node->data;
+		strcpy(entry->code, code);
+	}
+	else {
+		code[depth] = '0';
+		storeCodes(node->left, code, depth + 1);
+		code[depth] = '1';
+		storeCodes(node->right, code, depth + 1);
+	}
+	free(node);
+}
+
+/**
+ * @brief Builds the Huffman codes used for passwords.
+ *
+ * Every byte value gets a code, so no character of a password is ignored. Letters and digits have higher
+ * frequencies and so shorter codes. The frequencies must stay fixed: saved passwords can only be matched
+ * with the codes they were written with.
+ */
+static void buildPasswordCodes() {
+	const char* common = "etaoinshrdlcumwfgypbvkjxqz0123456789ETAOINSHRDLCUMWFGYPBVKJXQZ";
+	const int commonCount = (int)strlen(common);
+	char data[255], code[MAX_CODE_LENGTH];
+	int freq[255];
+
+	for (int i = 0; i < 255; ++i) {
+		data[i] = (char)(i + 1);
+		freq[i] = 1;
+	}
+	for (int i = 0; i < commonCount; ++i) {
+		freq[(unsigned char)common[i] - 1] = commonCount - i + 1;
+	}
+	storeCodes(buildHuffmanTree(data, freq, 255), code, 0);
+}
 
 /**
  * @brief Encodes a given password using Huffman codes.
  *
- * This function encodes the input password by replacing each character in the password with its corresponding
- * Huffman code. It traverses through each character of the password, looks up the corresponding Huffman code
- * in the `huffmanCodes` array, and appends it to the output string `encodedPassword`.
- *
- * The `encodedPassword` is constructed by concatenating the Huffman codes of all the characters in the password.
- * If a character does not have a Huffman code, it is ignored.
+ * This function replaces each byte of the password with its Huffman code. The codes are built on first use.
  *
  * @param password A pointer to the password string that needs to be encoded.
- * @param encodedPassword A pointer to the output string where the encoded password will be stored.
+ * @param encodedPassword A pointer to the output string. MAX_ENCODED_LENGTH bytes are enough for a
+ * password of up to 49 bytes.
  */
 void encodePassword(const char* password, char* encodedPassword) {
-	encodedPassword[0] = '\0';  
-	for (int i = 0; i < strlen(password); ++i) {
-		for (int j = 0; j < huffmanCodesSize; ++j) {
-			if (password[i] == huffmanCodes[j].character) {
-				strcat(encodedPassword, huffmanCodes[j].code);
-				break;
-			}
-		}
+	static bool codesReady = false;
+	if (!codesReady) {
+		buildPasswordCodes();
+		codesReady = true;
+	}
+
+	encodedPassword[0] = '\0';
+	for (size_t i = 0; i < strlen(password); ++i) {
+		strcat(encodedPassword, huffmanCodes[(unsigned char)password[i]].code);
 	}
 }
 
@@ -2194,14 +2234,14 @@ void encodePassword(const char* password, char* encodedPassword) {
  * @return `true` if the user is successfully registered.
  */
 bool registerUser() {
-	char username[50], password[50], encodedPassword[MAX_CODE_LENGTH];
+	char username[50], password[50], encodedPassword[MAX_ENCODED_LENGTH];
 
 	clearScreen();
 	printf("\n--- Register ---\n");
 	printf("Enter username: ");
-	scanf("%s", username);
+	scanf("%49s", username);
 	printf("Enter password: ");
-	scanf("%s", password);
+	scanf("%49s", password);
 
 	encodePassword(password, encodedPassword);
 
@@ -2227,28 +2267,36 @@ bool registerUser() {
  * @return `true` if the login is successful, otherwise `false`.
  */
 bool loginUser() {
-	char username[50], password[50], encodedPassword[MAX_CODE_LENGTH];
-	char storedUsername[50], storedPassword[MAX_CODE_LENGTH];
+	char username[50], password[50], encodedPassword[MAX_ENCODED_LENGTH];
+	char line[MAX_ENCODED_LENGTH + 64];
 	int found = 0;
 
 	clearScreen();
 	printf("\n--- Login ---\n");
 	printf("Enter username: ");
-	scanf("%s", username);
+	scanf("%49s", username);
 	printf("Enter password: ");
-	scanf("%s", password);
+	scanf("%49s", password);
 
 	encodePassword(password, encodedPassword);
 	FILE* fp = fopen("user_data.huff", "rb");
 
-	while (fscanf(fp, "%[^:]:%s\n", storedUsername, storedPassword) != EOF) {
-
-		if (strcmp(username, storedUsername) == 0 && strcmp(encodedPassword, storedPassword) == 0) {
+	// No file yet means that nobody has registered.
+	while (fp != NULL && fgets(line, sizeof(line), fp) != NULL) {
+		line[strcspn(line, "\r\n")] = '\0';
+		char* separator = strrchr(line, ':');
+		if (separator == NULL) {
+			continue;
+		}
+		*separator = '\0';
+		if (strcmp(username, line) == 0 && strcmp(encodedPassword, separator + 1) == 0) {
 			found = 1;
 			break;
 		}
 	}
-	fclose(fp);
+	if (fp != NULL) {
+		fclose(fp);
+	}
 
 	if (found) {
 		printf("Login successful!\n");
