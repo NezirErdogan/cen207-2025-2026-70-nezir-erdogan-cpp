@@ -263,7 +263,7 @@ jobs:
             dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.1.22
             choco install opencppcoverage -y
             echo "C:\Program Files\OpenCppCoverage" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-            pip install coverxygen
+            pip install coverxygen==1.8.1
             pip install mkdocs-material
             doxygen --version
             python -m coverxygen --version
@@ -280,7 +280,7 @@ jobs:
             sudo apt-get install -y ttf-mscorefonts-installer
             sudo fc-cache -f
             sudo apt-get install -y ninja-build cmake libtbb-dev doxygen lcov ruby python3-pip libxml2-utils texlive-font-utils
-            pip install coverxygen mkdocs-material gcovr
+            pip install coverxygen==1.8.1 mkdocs-material gcovr
             dotnet tool install -g dotnet-reportgenerator-globaltool
             doxygen --version
             python -m coverxygen --version
@@ -331,7 +331,7 @@ jobs:
             sudo fc-cache -f
             fc-match Arial
             sudo apt-get install -y doxygen lcov ruby python3-pip ruby libxml2-utils texlive-font-utils
-            pip install coverxygen mkdocs-material gcovr
+            pip install coverxygen==1.8.1 mkdocs-material gcovr
             dotnet tool install -g dotnet-reportgenerator-globaltool
             doxygen --version
             python -m coverxygen --version
@@ -349,7 +349,7 @@ jobs:
         shell: bash
         run: |
             brew install p7zip cmake ninja doxygen lcov ruby python@3 libxml2
-            pip install coverxygen mkdocs-material gcovr
+            pip install coverxygen==1.8.1 mkdocs-material gcovr
             dotnet tool install -g dotnet-reportgenerator-globaltool
             doxygen --version
             python -m coverxygen --version
