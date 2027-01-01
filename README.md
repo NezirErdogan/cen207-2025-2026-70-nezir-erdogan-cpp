@@ -51,7 +51,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-There are 101 GoogleTest tests. The [GitHub Actions workflow](.github/workflows/cpp.yml) is set up to build and test on Windows, Linux and macOS.
+There are 103 GoogleTest tests. The [GitHub Actions workflow](.github/workflows/cpp.yml) is set up to build and test on Windows, Linux and macOS.
 
 ## Code layout
 
@@ -65,6 +65,8 @@ src/
 
 ## Known limits
 
+- Accounts created before the password check was fixed do not work in the current version. Delete `user_data.huff` and register again.
+- Usernames and passwords cannot contain spaces. Anything after a space is ignored.
 - Huffman coding is there to practise the algorithm. It does not protect passwords, so do not use a real one.
 
 ## Team

@@ -1394,6 +1394,48 @@ TEST_F(LegalCaseTrackerTest, testEncodePassword) {
     EXPECT_GT(strlen(encodedPassword), 0);
 }
 
+TEST_F(LegalCaseTrackerTest, EncodePassword_UsesEveryCharacter) {
+    char first[MAX_ENCODED_LENGTH], second[MAX_ENCODED_LENGTH];
+
+    // These pairs used to give the same code.
+    const char* pairs[][2] = { {"hunter", "e"}, {"xyz", "XYZ"}, {"1bb", "ead"}, {"parola!", "parola?"}, {"\xC5\x9F", "s"} };
+    for (const auto& pair : pairs) {
+        encodePassword(pair[0], first);
+        encodePassword(pair[1], second);
+        EXPECT_STRNE(first, second) << pair[0] << " and " << pair[1];
+    }
+
+    // No code may be the start of another one, or two passwords could share an encoding.
+    for (int i = 1; i < 256; ++i) {
+        ASSERT_GT(strlen(huffmanCodes[i].code), 0u) << i;
+        ASSERT_LE(strlen(huffmanCodes[i].code) * 49, (size_t)MAX_ENCODED_LENGTH - 1) << i;
+        for (int j = 1; j < 256; ++j) {
+            if (i != j) {
+                ASSERT_NE(strncmp(huffmanCodes[i].code, huffmanCodes[j].code, strlen(huffmanCodes[i].code)), 0) << i << " " << j;
+            }
+        }
+    }
+}
+
+TEST_F(LegalCaseTrackerTest, LoginUser_ChecksTheWholePassword) {
+    remove("user_data.huff");
+    simulateUserInput("veli\nhunter!\n");
+    EXPECT_FALSE(loginUser());  // No account file yet
+    resetStdinStdout();
+
+    simulateUserInput("veli\nhunter!\n");
+    EXPECT_TRUE(registerUser());
+    resetStdinStdout();
+
+    simulateUserInput("veli\ne\n");
+    EXPECT_FALSE(loginUser());
+    resetStdinStdout();
+
+    simulateUserInput("veli\nhunter!\n");
+    EXPECT_TRUE(loginUser());
+    resetStdinStdout();
+}
+
 TEST_F(LegalCaseTrackerTest, testHuffmanCodes) {
     // Clear any potential stdout buffer from SetUp
     fflush(stdout);

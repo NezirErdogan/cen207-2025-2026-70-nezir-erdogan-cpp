@@ -22,6 +22,7 @@
 #define MAX_DAYS 31           /**< Maximum number of days in a month */
 #define MAX 44                /**< Maximum number of keys in a B+ Tree node */
 #define MAX_CODE_LENGTH 100   /**< Maximum length for Huffman code strings */
+#define MAX_ENCODED_LENGTH 1024 /**< Maximum length of an encoded password */
 #define MAX_ATTEMPTS 1000     /**< Maximum number of attempts for hash table operations */
 
 /**
