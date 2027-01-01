@@ -1161,6 +1161,42 @@ TEST_F(LegalCaseTrackerTest, testSortById_ValidInput) {
     EXPECT_TRUE(result);
 }
 
+TEST_F(LegalCaseTrackerTest, CaseTracking_Option7OpensConnectedCases) {
+    simulateUserInput("7\n6\n10\n");  // Connected cases, Traffic, exit
+    bool result = caseTracking();
+    resetStdinStdout();
+
+    char output[8192];
+    readOutput(outputTest, output, sizeof(output));
+    EXPECT_TRUE(result);
+    EXPECT_NE(strstr(output, "Selected Case Traffic"), nullptr);
+    EXPECT_NE(strstr(output, "** Criminal"), nullptr);
+    EXPECT_NE(strstr(output, "** Dismissal"), nullptr);
+}
+
+TEST_F(LegalCaseTrackerTest, CaseTracking_Option8OpensCasesThatMayArise) {
+    simulateUserInput("8\n11\n10\n");  // Cases that may arise, Traffic, exit
+    bool result = caseTracking();
+    resetStdinStdout();
+
+    char output[8192];
+    readOutput(outputTest, output, sizeof(output));
+    EXPECT_TRUE(result);
+    EXPECT_NE(strstr(output, "Selected Case Type: Traffic Cases"), nullptr);
+    EXPECT_NE(strstr(output, "- Pecuniary Compensation Cases"), nullptr);
+}
+
+TEST_F(LegalCaseTrackerTest, CasesThatMayAriseMenuTest_RejectsZero) {
+    simulateUserInput("0\n");
+    bool result = casesThatMayAriseMenu();
+    resetStdinStdout();
+
+    char output[8192];
+    readOutput(outputTest, output, sizeof(output));
+    EXPECT_TRUE(result);
+    EXPECT_NE(strstr(output, "Invalid choice."), nullptr);
+}
+
 TEST_F(LegalCaseTrackerTest, CasesThatMayBeConnectedMenuTest_ValidInput) {
     simulateUserInput("1\n");  // Simulate user selecting a case type.
     ASSERT_TRUE(casesThatMayBeConnectedMenu());

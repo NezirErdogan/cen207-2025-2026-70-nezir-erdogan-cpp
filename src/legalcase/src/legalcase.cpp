@@ -14,6 +14,7 @@
 #include <ctype.h>                             /**< Standard library for character classification */
 #include <stdio.h>                             /**< Standard input/output library */
 #include <stdbool.h>                            /**< Standard library for boolean type definitions */
+#include <stdint.h>                            /**< Fixed-width integer types, for uintptr_t */
 
 /**
  * @def GETCHAR_IF_NOT_TESTING
@@ -255,10 +256,11 @@ bool caseTracking()
 			displayPlaintiffs();
 			break;
 		case 7:
-		
-		     
-		case 8:		
-		
+			casesThatMayBeConnectedMenu();
+			break;
+		case 8:
+			casesThatMayAriseMenu();
+			break;
 		case 9:
 			sortByID();
 			break;
@@ -1422,10 +1424,10 @@ bool casesThatMayAriseMenu() {
 	printf("11-) %s\n", CaseTypeSCC[40].name);
 
 	int caseChoice;
-	printf("Please Make Your Choise (0-11): ");
+	printf("Please Make Your Choice (1-11): ");
 	caseChoice = getInput();
 
-	if (caseChoice >= 0 && caseChoice < 12) {
+	if (caseChoice >= 1 && caseChoice < 12) {
 		printf("Selected Case Type: %s\n\n", CaseTypeSCC[caseChoice*4 -4].name);
 
 		for (int i = caseChoice*4 -3; i < MAX; i++) {

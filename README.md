@@ -9,6 +9,7 @@ Team project for CEN207 Data Structures at Recep Tayyip Erdoğan University. The
 - Adds, browses and deletes cases, and restores the last deleted one.
 - Gives each new case the first free hearing date in its calendar.
 - Lists cases by hearing date or by ID.
+- Shows which case types are related, and which ones may arise from a case.
 - Creates case documents and searches them by title or by case ID.
 - Keeps cases and documents in binary files between runs.
 
@@ -37,12 +38,10 @@ You need CMake 3.12+, a C++11 compiler and Git. GoogleTest comes as a submodule.
 ```bash
 git clone --recurse-submodules https://github.com/NezirErdogan/cen207-2025-2026-70-nezir-erdogan-cpp.git
 cd cen207-2025-2026-70-nezir-erdogan-cpp
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-include cstdint"
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/build/Release/legalcaseapp
 ```
-
-The `-include cstdint` flag is needed on recent GCC versions, because one source file uses `uintptr_t` without including its header.
 
 **Windows:** `7-build-app-windows.bat` runs the full build with Visual Studio, including tests, coverage and documentation. The numbered scripts before it install the tools it needs.
 
@@ -52,7 +51,7 @@ The `-include cstdint` flag is needed on recent GCC versions, because one source
 ctest --test-dir build --output-on-failure
 ```
 
-There are 98 GoogleTest tests. The [GitHub Actions workflow](.github/workflows/cpp.yml) is set up to build and test on Windows, Linux and macOS.
+There are 101 GoogleTest tests. The [GitHub Actions workflow](.github/workflows/cpp.yml) is set up to build and test on Windows, Linux and macOS.
 
 ## Code layout
 
@@ -66,7 +65,6 @@ src/
 
 ## Known limits
 
-- The menu entries "Cases That May Be Connected" and "Cases That May Arise" are not connected yet. The graph code behind them exists.
 - Huffman coding is there to practise the algorithm. It does not protect passwords, so do not use a real one.
 
 ## Team
