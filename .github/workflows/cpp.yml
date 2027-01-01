@@ -351,6 +351,8 @@ jobs:
             brew install p7zip cmake ninja doxygen lcov ruby python@3 libxml2
             pip install coverxygen==1.8.1 mkdocs-material gcovr
             dotnet tool install -g dotnet-reportgenerator-globaltool
+            # reportgenerator looks for .NET through DOTNET_ROOT, which the runner does not set
+            echo "DOTNET_ROOT=$(dotnet --list-runtimes | sed -n 's|^Microsoft.NETCore.App .*\[\(.*\)/shared/.*|\1|p' | tail -1)" >> "$GITHUB_ENV"
             doxygen --version
             python -m coverxygen --version
             lcov --version
